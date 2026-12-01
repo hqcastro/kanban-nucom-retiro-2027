@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kanban NUCOM — Retiro Espiritual 2027 (IBCT)</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --sf: #ffffff;
+      --tx: #1e293b;
+      --mu: #64748b;
+      --bd: #e2e8f0;
+      --pr: #1e3a5f;
+      --ac: #0d9488;
+      --warn: #d97706;
+      --ok: #15803d;
+      --red: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--tx); }
+    header { background: var(--pr); color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    header .sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+    .hdr-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .badge-sync { background: rgba(255,255,255,0.14); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .btn { border: 1px solid var(--bd); background: var(--sf); color: var(--tx); padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: #f8fafc; }
+    .btn-primary { background: var(--ac); color: #fff; border-color: var(--ac); }
+    .btn-primary:hover { background: #0f766e; }
+    .btn-dark { background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.25); }
+    .btn-dark:hover { background: rgba(255,255,255,0.25); }
+    .container { max-width: 1440px; margin: 0 auto; padding: 14px 16px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; padding: 10px 14px; }
+    .stat-card .lbl { font-size: 11px; text-transform: uppercase; color: var(--mu); font-weight: 700; }
+    .stat-card .val { font-size: 22px; font-weight: 800; color: var(--pr); margin-top: 2px; }
+    .toolbar { background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+    .toolbar input, .toolbar select { padding: 7px 10px; border: 1px solid var(--bd); border-radius: 8px; font: inherit; }
+    .toolbar input[type="search"] { flex: 1; min-width: 200px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--bd); background: #f8fafc; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--tx); }
+    .pill.active { background: var(--pr); color: #fff; border-color: var(--pr); }
+    .board { display: grid; grid-template-columns: repeat(4, minmax(260px, 1fr)); gap: 12px; align-items: start; overflow-x: auto; padding-bottom: 12px; }
+    @media (max-width: 1050px) { .board { grid-template-columns: repeat(2, minmax(260px, 1fr)); } }
+    @media (max-width: 640px) { .board { grid-template-columns: 1fr; } }
+    .col { background: #e9eef5; border-radius: 12px; padding: 10px; min-height: 360px; }
+    .col.drag-over { outline: 2px dashed var(--ac); background: #dff4f1; }
+    .col-hdr { display: flex; justify-content: space-between; align-items: center; padding: 4px 4px 10px; font-weight: 700; font-size: 14px; color: var(--pr); }
+    .col-count { background: #fff; color: var(--pr); border-radius: 999px; padding: 2px 9px; font-size: 12px; }
+    .card { background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; padding: 11px; margin-bottom: 9px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); cursor: grab; }
+    .card:active { cursor: grabbing; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 6px; }
+    .cat { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; display: inline-block; }
+    .cat-social { background: #ede9fe; color: #5b21b6; }
+    .cat-banner { background: #dbeafe; color: #1e40af; }
+    .cat-impresso { background: #fef3c7; color: #92400e; }
+    .cat-sinal { background: #dcfce7; color: #166534; }
+    .cat-placa { background: #fce7f3; color: #9d174d; }
+    .card h3 { margin: 0 0 5px; font-size: 14px; color: #0f172a; }
+    .spec { font-size: 12px; color: #334155; background: #f8fafc; border-left: 3px solid var(--ac); padding: 4px 7px; border-radius: 4px; margin-bottom: 6px; }
+    .meta { font-size: 11.5px; color: var(--mu); display: flex; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px; }
+    .card-actions { display: flex; justify-content: space-between; align-items: center; gap: 4px; border-top: 1px solid #f1f5f9; padding-top: 7px; }
+    .btn-xs { padding: 3px 7px; font-size: 11.5px; border-radius: 6px; border: 1px solid var(--bd); background: #f8fafc; cursor: pointer; font-weight: 600; }
+    .btn-xs:hover { background: #e2e8f0; }
+    .app-footer { margin: 16px auto 18px; max-width: 1440px; padding: 10px 14px; background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; font-size: 12px; color: var(--mu); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.75); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
+    .modal-bg[hidden] { display: none; }
+    .modal { background: #fff; border-radius: 12px; max-width: 520px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .modal h2 { margin: 0 0 12px; font-size: 17px; color: var(--pr); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 3px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 8px; border: 1px solid var(--bd); border-radius: 8px; font: inherit; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .alert-sql { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div id="telaLogin" class="modal-bg">
+    <div class="modal" style="max-width:380px;">
+      <h2>Kanban NUCOM — Retiro IBCT 2027</h2>
+      <p style="color:var(--mu);font-size:13px;margin-top:0;">Informe seu nome e o PIN da equipe (<strong>2027</strong>) para acessar e sincronizar as demandas em tempo real.</p>
+      <form id="formLogin">
+        <div class="field"><label>Seu nome (NUCOM / Secretaria / Coord.)</label><input id="loginNome" placeholder="Ex.: Ana / Secretaria / NUCOM" required></div>
+        <div class="field"><label>PIN da equipe</label><input id="loginPin" type="password" placeholder="PIN" required></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;">Entrar no Kanban</button>
+      </form>
+    </div>
+  </div>
+
+  <header>
+    <div>
+      <h1>Kanban Demandas NUCOM — Retiro Espiritual 2027 (IBCT)</h1>
+      <div class="sub">Tema: <strong>CRÊ SER</strong> (Efésios 4.15) · 06 a 09/02/2027 · Sítio Quinca Donna · <span id="opLabel"></span></div>
+    </div>
+    <div class="hdr-right">
+      <span id="syncBadge" class="badge-sync">Conectando...</span>
+      <button id="btnNovo" class="btn btn-primary">+ Nova Demanda</button>
+      <button id="btnExportar" class="btn btn-dark">Exportar CSV</button>
+      <button id="btnReload" class="btn btn-dark">Atualizar</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="avisoTabela" class="alert-sql" hidden></div>
+
+    <div class="stats" id="statsRow"></div>
+
+    <div class="toolbar">
+      <input id="busca" type="search" placeholder="Buscar demanda, medida, gráfica ou responsável...">
+      <div class="pills" id="catPills"></div>
+    </div>
+
+    <div class="board" id="board"></div>
+  </div>
+
+  <footer class="app-footer">
+    <div><strong>Kanban NUCOM — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v16</strong> (01/12/2026 · <code>kanban-nucom-retiro-2027</code>)</div>
+    <div>Sincronizado em tempo real via Supabase · Tabela isolada <code>nucom_kanban</code></div>
+  </footer>
+
+  <div id="modalCard" class="modal-bg" hidden>
+    <div class="modal">
+      <h2 id="modalTitle">Nova Demanda NUCOM</h2>
+      <form id="formCard">
+        <input type="hidden" id="cId">
+        <div class="field"><label>Título da demanda</label><input id="cTitulo" required></div>
+        <div class="row2">
+          <div class="field">
+            <label>Categoria</label>
+            <select id="cCat">
+              <option value="Redes Sociais">Redes Sociais</option>
+              <option value="Banners & Sublimação">Banners &amp; Sublimação</option>
+              <option value="Impressos & Kits">Impressos &amp; Kits</option>
+              <option value="Sinalização & Check-in">Sinalização &amp; Check-in</option>
+              <option value="Placas & Atividades">Placas &amp; Atividades</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Coluna (Status)</label>
+            <select id="cStatus">
+              <option value="a_fazer">A Fazer</option>
+              <option value="em_producao">Em Produção</option>
+              <option value="em_revisao">Em Revisão</option>
+              <option value="aprovado">Aprovado / Impresso</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label>Medidas / Material / Especificação técnica</label><input id="cSpec" placeholder="Ex.: 4,00m x 2,00m · Lona ou sublimação"></div>
+        <div class="row2">
+          <div class="field"><label>Responsável</label><input id="cResp" placeholder="Ex.: NUCOM / Secretaria"></div>
+          <div class="field"><label>Prazo / Referência</label><input id="cPrazo" placeholder="Ex.: 15/01/2027 · Ref. 2026"></div>
+        </div>
+        <div class="field"><label>Observações / Gráfica / Link do Drive</label><textarea id="cObs" rows="3" placeholder="Detalhes de entrega, fornecedor ou link do arquivo..."></textarea></div>
+        <div class="modal-btns">
+          <button type="button" id="btnExcluir" class="btn" style="color:var(--red);margin-right:auto;" hidden>Excluir</button>
+          <button type="button" id="btnCancelar" class="btn">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_CONFIG = {
+      url: "https://potijcpswtjttvwrlvto.supabase.co",
+      anonKey: "sb_publishable_qGvw72g8ub1MuUdcrUldgg_jAXTNH0E",
+      pin: "2027"
+    };
+
+    const COLUNAS = [
+      { id: "a_fazer", nome: "A Fazer" },
+      { id: "em_producao", nome: "Em Produção" },
+      { id: "em_revisao", nome: "Em Revisão" },
+      { id: "aprovado", nome: "Aprovado / Impresso" }
+    ];
+
+    const CATEGORIAS = ["Todas", "Redes Sociais", "Banners & Sublimação", "Impressos & Kits", "Sinalização & Check-in", "Placas & Atividades"];
+
+    const SEED_CARDS = [
+      { id: "N01", titulo: "Arte das Camisetas", cat: "Impressos & Kits", status: "a_fazer", spec: "Tema CRÊ SER · Estampa frente/costas (Ref.: Malharia Extravagante / Bruno)", resp: "NUCOM", prazo: "Pré-produção", obs: "Ref. 2026: RETIRO26-CAMISETA.pdf / CAMISETA-01..03.png" },
+      { id: "N02", titulo: "Arte Mochila / Sacochila Algodão Cru", cat: "Impressos & Kits", status: "a_fazer", spec: "25cm × 30cm · Algodão cru (Kit participante)", resp: "NUCOM", prazo: "Pré-produção", obs: "Ref. 2026: RETIRO26-SACOCHILA-25CMX30CM.pdf" },
+      { id: "N03", titulo: "Post Playlist Oficial (Spotify/Redes)", cat: "Redes Sociais", status: "a_fazer", spec: "Card quadrado/feed 1080×1350px + link da playlist", resp: "NUCOM", prazo: "Divulgação", obs: "Músicas do Retiro Espiritual 2027" },
+      { id: "N04", titulo: "Post Preletores (Pr. Fernando Lemos & Adriana Cardoso)", cat: "Redes Sociais", status: "a_fazer", spec: "Arte estática 1080×1350px com fotos e minibiografia", resp: "NUCOM", prazo: "Divulgação", obs: "Ref. 2026: RETIRO26-POST-PRELETORES.png" },
+      { id: "N05", titulo: "Posts WhatsApp / Estáticas (Inscrições & Lembretes)", cat: "Redes Sociais", status: "a_fazer", spec: "Formatos feed/status com QR Code e link #inscricao", resp: "NUCOM", prazo: "Divulgação", obs: "Ref. 2026: RETIRO26-ESTÁTICA02..05.png" },
+      { id: "N06", titulo: "Reels (Chamadas, Contagem Regressiva & Bastidores)", cat: "Redes Sociais", status: "a_fazer", spec: "Vídeo vertical 9:16 (1080×1920px)", resp: "NUCOM", prazo: "Divulgação", obs: "Inscrições abertas, convite pastoral e orientações" },
+      { id: "N07", titulo: "Banner / Backdrop Central do Palco", cat: "Banners & Sublimação", status: "a_fazer", spec: "4,00m × 2,00m · Definir Lona fosca ou Tecido Sublimado (ilhos/bainha)", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-BACKDROPCENTRAL-4MX2M.pdf (Mais Gráfica)" },
+      { id: "N08", titulo: "Banner Boas-Vindas", cat: "Banners & Sublimação", status: "a_fazer", spec: "1,60m × 1,00m · Lona com ilhos/bastão (entrada do sítio)", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-BANNER-BEMVINDO-1,60MX1,00M.pdf" },
+      { id: "N09", titulo: "Banners Auxiliares (1,50m×1,00m e 80cm×120cm)", cat: "Banners & Sublimação", status: "a_fazer", spec: "1,50m × 1,00m e 80cm × 120cm · Lona", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-BANNER-1,50MX1,00M.pdf e 80CMX120CM.pdf" },
+      { id: "N10", titulo: "Sublimação para Arco (Painel Circular) + Cilindros", cat: "Banners & Sublimação", status: "a_fazer", spec: "Arco circular 2,00m (com marca de corte) + Cilindros 122×48cm e 141×48cm", resp: "NUCOM / Decoração", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-PAINELCIRCULAR-SUBLIMAÇÃO-2M-MARCADECORTE.pdf" },
+      { id: "N11", titulo: "Recomendações Gerais (com CROSS & LIGA)", cat: "Impressos & Kits", status: "em_revisao", spec: "PDF A4 (2 páginas) · Inclui 3 mesas Check-in, bagagens, CROSS e procurações LIGA", resp: "Coordenação / NUCOM", prazo: "Concluído v3", obs: "Arquivo pronto no Studio: recomendacoes_gerais_retiro_2027-v3.pdf" },
+      { id: "N12", titulo: "Infográfico Guia Visual 2027 — CRÊ SER", cat: "Impressos & Kits", status: "em_revisao", spec: "Painel visual digital para WhatsApp e murais", resp: "Coordenação / NUCOM", prazo: "Gerado", obs: "Disponível no Studio: Guia Visual do Retiro Espiritual 2027 — CRÊ SER" },
+      { id: "N13", titulo: "Placa de Agradecimento (Preletores)", cat: "Impressos & Kits", status: "a_fazer", spec: "Gabarito conforme modelo da gráfica (Ref.: Gráfica Artefina)", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-PLACAAGRADECIMENTO.pdf · Pr. Fernando Lemos e Adriana Cardoso" },
+      { id: "N14", titulo: "Programa-Folheto (Folder A4 dobrado)", cat: "Impressos & Kits", status: "em_revisao", spec: "A4 paisagem dobrado em 3 partes (6 painéis frente/verso)", resp: "Coordenação / NUCOM", prazo: "Aguardando plenárias", obs: "Proposta pronta no Studio e no Drive; falta inserir títulos das plenárias" },
+      { id: "N15", titulo: "Placa A4 QR Code da Programação Geral", cat: "Placas & Atividades", status: "aprovado", spec: "A4 vertical · QR Code apontando para o PDF do Programa no Drive", resp: "Coordenação", prazo: "Pronto", obs: "Arquivo pronto no Studio: placa_qrcode_programa_retiro_2027.pdf" },
+      { id: "N16", titulo: "Placa Programação das Atividades Gerais", cat: "Placas & Atividades", status: "a_fazer", spec: "A3 / Banner · Grade de horários diários para fixar no refeitório e auditório", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. horários do Programa-Folheto 2027" },
+      { id: "N17", titulo: "Placa Competições Esportivas, Gincanas & Jogos", cat: "Placas & Atividades", status: "a_fazer", spec: "A3 · Cronograma de futebol, vôlei, dominó e salão de jogos", resp: "NUCOM / Esportes", prazo: "Gráfica", obs: "Alinhar horários com equipe de Esportes (Vítor / Alisson / Wellington / Ana)" },
+      { id: "N18", titulo: "Placas de Sinalização — Banheiros, Refeitório, Auditório e Cantina", cat: "Sinalização & Check-in", status: "a_fazer", spec: "Formato A3 · Banheiro Masc/Fem/Geral, Refeitório, Auditório, Cantina, Dormitórios, Piscina, Saúde", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-A3-SINALIZAÇÃO.pdf" },
+      { id: "N19", titulo: "Placas de Sinalização — Coleta Seletiva & Refeitório", cat: "Sinalização & Check-in", status: "a_fazer", spec: "Formato A3 · Lixo Seco, Lixo Orgânico, Talheres, Pratos, Xícaras e Copos", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-A3-SINALIZAÇÃO-NOVOS.pdf" },
+      { id: "N20", titulo: "Placas Check-in — Mesas Alfabéticas, CROSS, LIGA e Camisetas", cat: "Sinalização & Check-in", status: "a_fazer", spec: "Formato A3 · Mesas A–H, I–N, O–Z (Credenciamento Geral + KIT), Mesa CROSS (0–11), Mesa Camisetas e LIGA (Procurações)", resp: "NUCOM / Check-in", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-A3-CHECKIN.pdf (atualizar para fluxo 2027)" },
+      { id: "N21", titulo: "Arte Pulseiras QR Code + Bloco de Notas + Adesivo 5cm", cat: "Impressos & Kits", status: "a_fazer", spec: "Pulseiras (gabarito gráfica), Bloco 10×15cm e Adesivo Bem-Vindo 5cm", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-BLOCODENOTAS-10CMX15CM.pdf e ADESIVOBEMVINDO-5CM.pdf" }
+    ];
+
+    const LOCAL_KEY = "nucom_kanban_2027_cache";
+    const OP_KEY = "nucom_kanban_op";
+    const AUTH_KEY = "nucom_kanban_auth";
+
+    let cards = JSON.parse(localStorage.getItem(LOCAL_KEY) || "null") || [...SEED_CARDS];
+    let catAtiva = "Todas";
+    let sb = null;
+    let operador = sessionStorage.getItem(OP_KEY) || "";
+    let dragId = null;
+
+    function setBadge(txt, bg) {
+      const el = document.getElementById("syncBadge");
+      el.textContent = txt;
+      el.style.background = bg || "rgba(255,255,255,0.14)";
+    }
+
+    function catClass(cat) {
+      if (cat === "Redes Sociais") return "cat-social";
+      if (cat === "Banners & Sublimação") return "cat-banner";
+      if (cat === "Impressos & Kits") return "cat-impresso";
+      if (cat === "Sinalização & Check-in") return "cat-sinal";
+      return "cat-placa";
+    }
+
+    function renderStats() {
+      const total = cards.length;
+      const done = cards.filter(c => c.status === "aprovado").length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const counts = COLUNAS.map(col => ({
+        nome: col.nome,
+        n: cards.filter(c => c.status === col.id).length
+      }));
+      document.getElementById("statsRow").innerHTML = `
+        <div class="stat-card"><div class="lbl">Total de Demandas</div><div class="val">${total}</div></div>
+        ${counts.map(c => `<div class="stat-card"><div class="lbl">${c.nome}</div><div class="val">${c.n}</div></div>`).join("")}
+        <div class="stat-card"><div class="lbl">Concluído</div><div class="val" style="color:var(--ok)">${pct}%</div></div>
+      `;
+    }
+
+    function renderPills() {
+      document.getElementById("catPills").innerHTML = CATEGORIAS.map(cat =>
+        `<button type="button" class="pill ${cat === catAtiva ? "active" : ""}" onclick="setCat('${cat}')">${cat}</button>`
+      ).join("");
+    }
+
+    window.setCat = function(cat) {
+      catAtiva = cat;
+      renderPills();
+      renderBoard();
+    };
+
+    function renderBoard() {
+      const q = (document.getElementById("busca").value || "").trim().toLowerCase();
+      const filtrados = cards.filter(c => {
+        if (catAtiva !== "Todas" && c.cat !== catAtiva) return false;
+        if (!q) return true;
+        return [c.titulo, c.cat, c.spec, c.resp, c.prazo, c.obs].join(" ").toLowerCase().includes(q);
+      });
+
+      const board = document.getElementById("board");
+      board.innerHTML = COLUNAS.map((col, idx) => {
+        const colCards = filtrados.filter(c => c.status === col.id);
+        return `
+          <div class="col" data-col="${col.id}" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event, '${col.id}')">
+            <div class="col-hdr">
+              <span>${col.nome}</span>
+              <span class="col-count">${colCards.length}</span>
+            </div>
+            ${colCards.map(c => `
+              <div class="card" draggable="true" ondragstart="onDragStart('${c.id}')">
+                <div class="card-top">
+                  <span class="cat ${catClass(c.cat)}">${c.cat}</span>
+                  <button type="button" class="btn-xs" onclick="abrirModal('${c.id}')">Editar</button>
+                </div>
+                <h3>${esc(c.titulo)}</h3>
+                ${c.spec ? `<div class="spec">${esc(c.spec)}</div>` : ""}
+                <div class="meta">
+                  ${c.resp ? `<span><strong>Resp.:</strong> ${esc(c.resp)}</span>` : ""}
+                  ${c.prazo ? `<span><strong>Prazo:</strong> ${esc(c.prazo)}</span>` : ""}
+                </div>
+                ${c.obs ? `<div style="font-size:11.5px;color:#475569;margin-bottom:7px;">${esc(c.obs)}</div>` : ""}
+                <div class="card-actions">
+                  <div>
+                    ${idx > 0 ? `<button type="button" class="btn-xs" onclick="moverCard('${c.id}', '${COLUNAS[idx-1].id}')">← ${COLUNAS[idx-1].nome}</button>` : ""}
+                  </div>
+                  <div>
+                    ${idx < COLUNAS.length - 1 ? `<button type="button" class="btn-xs" onclick="moverCard('${c.id}', '${COLUNAS[idx+1].id}')">${COLUNAS[idx+1].nome} →</button>` : ""}
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }).join("");
+      renderStats();
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    window.onDragStart = id => { dragId = id; };
+    window.onDragOver = e => { e.preventDefault(); e.currentTarget.classList.add("drag-over"); };
+    window.onDragLeave = e => { e.currentTarget.classList.remove("drag-over"); };
+    window.onDrop = (e, colId) => {
+      e.preventDefault();
+      e.currentTarget.classList.remove("drag-over");
+      if (dragId) moverCard(dragId, colId);
+      dragId = null;
+    };
+
+    async function salvarCardNuvem(card) {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(cards));
+      if (!sb || !navigator.onLine) {
+        setBadge("● Offline (salvo local)", "#b45309");
+        return;
+      }
+      card.updatedBy = operador;
+      card.updatedAt = new Date().toISOString();
+      const { error } = await sb.from("nucom_kanban").upsert({ id: card.id, dados: card, updated_at: card.updatedAt }, { onConflict: "id" });
+      if (error) {
+        console.error(error);
+        mostrarErroTabela(error);
+        setBadge("● Erro ao gravar", "#b91c1c");
+      } else {
+        setBadge("● Online (sincronizado)", "#15803d");
+      }
+    }
+
+    window.moverCard = async function(id, novoStatus) {
+      const card = cards.find(c => c.id === id);
+      if (!card || card.status === novoStatus) return;
+      card.status = novoStatus;
+      renderBoard();
+      await salvarCardNuvem(card);
+    };
+
+    function mostrarErroTabela(err) {
+      const box = document.getElementById("avisoTabela");
+      const msg = (err && err.message) ? err.message : String(err);
+      if (msg.includes("nucom_kanban") || msg.includes("permission") || msg.includes("does not exist")) {
+        box.hidden = false;
+        box.innerHTML = `<strong>Atenção (1º uso no Supabase):</strong> a tabela isolada <code>public.nucom_kanban</code> ainda não foi criada ou liberada no SQL Editor. Rode o script <code>SQL_SUPABASE_KANBAN_NUCOM.sql</code> no seu projeto Supabase e clique em <strong>Atualizar</strong>.`;
+      }
+    }
+
+    async function carregarNuvem() {
+      if (!sb || !navigator.onLine) {
+        setBadge("● Offline (local)", "#b45309");
+        return;
+      }
+      try {
+        const { data, error } = await sb.from("nucom_kanban").select("id, dados").order("id");
+        if (error) {
+          mostrarErroTabela(error);
+          setBadge("● Sem tabela SQL", "#b45309");
+          return;
+        }
+        document.getElementById("avisoTabela").hidden = true;
+        if (!data || data.length === 0) {
+          // Primeira carga: popula os 21 cards iniciais no Supabase
+          const rows = SEED_CARDS.map(c => ({
+            id: c.id,
+            dados: { ...c, updatedBy: operador, updatedAt: new Date().toISOString() },
+            updated_at: new Date().toISOString()
+          }));
+          const { error: errIns } = await sb.from("nucom_kanban").upsert(rows, { onConflict: "id" });
+          if (errIns) {
+            mostrarErroTabela(errIns);
+            return;
+          }
+          cards = [...SEED_CARDS];
+        } else {
+          cards = data.map(r => r.dados);
+        }
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(cards));
+        setBadge("● Online (sincronizado)", "#15803d");
+        renderBoard();
+      } catch (e) {
+        console.error(e);
+        setBadge("● Erro de conexão", "#b91c1c");
+      }
+    }
+
+    function iniciarSupabase() {
+      if (typeof window.supabase === "undefined") {
+        setBadge("● Modo local", "#b45309");
+        return;
+      }
+      sb = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+      sb.channel("rt-nucom-kanban")
+        .on("postgres_changes", { event: "*", schema: "public", table: "nucom_kanban" }, () => {
+          carregarNuvem();
+        })
+        .subscribe();
+      carregarNuvem();
+    }
+
+    // Modal
+    window.abrirModal = function(id) {
+      const m = document.getElementById("modalCard");
+      const btnEx = document.getElementById("btnExcluir");
+      if (id) {
+        const c = cards.find(x => x.id === id);
+        if (!c) return;
+        document.getElementById("modalTitle").textContent = "Editar Demanda";
+        document.getElementById("cId").value = c.id;
+        document.getElementById("cTitulo").value = c.titulo || "";
+        document.getElementById("cCat").value = c.cat || "Impressos & Kits";
+        document.getElementById("cStatus").value = c.status || "a_fazer";
+        document.getElementById("cSpec").value = c.spec || "";
+        document.getElementById("cResp").value = c.resp || "";
+        document.getElementById("cPrazo").value = c.prazo || "";
+        document.getElementById("cObs").value = c.obs || "";
+        btnEx.hidden = false;
+      } else {
+        document.getElementById("modalTitle").textContent = "Nova Demanda NUCOM";
+        document.getElementById("formCard").reset();
+        document.getElementById("cId").value = "";
+        btnEx.hidden = true;
+      }
+      m.hidden = false;
+    };
+
+    document.getElementById("btnNovo").onclick = () => abrirModal(null);
+    document.getElementById("btnCancelar").onclick = () => { document.getElementById("modalCard").hidden = true; };
+    document.getElementById("btnReload").onclick = () => carregarNuvem();
+    document.getElementById("busca").addEventListener("input", renderBoard);
+
+    document.getElementById("formCard").addEventListener("submit", async e => {
+      e.preventDefault();
+      const idExist = document.getElementById("cId").value;
+      const obj = {
+        id: idExist || ("N_" + Date.now().toString(36)),
+        titulo: document.getElementById("cTitulo").value.trim(),
+        cat: document.getElementById("cCat").value,
+        status: document.getElementById("cStatus").value,
+        spec: document.getElementById("cSpec").value.trim(),
+        resp: document.getElementById("cResp").value.trim(),
+        prazo: document.getElementById("cPrazo").value.trim(),
+        obs: document.getElementById("cObs").value.trim()
+      };
+      if (idExist) {
+        const idx = cards.findIndex(x => x.id === idExist);
+        if (idx >= 0) cards[idx] = obj;
+      } else {
+        cards.push(obj);
+      }
+      document.getElementById("modalCard").hidden = true;
+      renderBoard();
+      await salvarCardNuvem(obj);
+    });
+
+    document.getElementById("btnExcluir").onclick = async () => {
+      const id = document.getElementById("cId").value;
+      if (!id || !confirm("Excluir esta demanda do Kanban?")) return;
+      cards = cards.filter(c => c.id !== id);
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(cards));
+      document.getElementById("modalCard").hidden = true;
+      renderBoard();
+      if (sb && navigator.onLine) {
+        await sb.from("nucom_kanban").delete().eq("id", id);
+      }
+    };
+
+    document.getElementById("btnExportar").onclick = () => {
+      const head = ["ID;Titulo;Categoria;Status;Especificacoes;Responsavel;Prazo;Observacoes"];
+      const rows = cards.map(c =>
+        [c.id, c.titulo, c.cat, c.status, c.spec, c.resp, c.prazo, c.obs].map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(";")
+      );
+      const blob = new Blob(["\uFEFF" + head.concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "kanban-nucom-retiro-2027.csv";
+      a.click();
+    };
+
+    // Login
+    function aplicarOp() {
+      document.getElementById("opLabel").textContent = operador ? `Operador: ${operador}` : "";
+    }
+    if (sessionStorage.getItem(AUTH_KEY) === "1" && operador) {
+      document.getElementById("telaLogin").hidden = true;
+      aplicarOp();
+      iniciarSupabase();
+    }
+    document.getElementById("formLogin").addEventListener("submit", e => {
+      e.preventDefault();
+      const nome = document.getElementById("loginNome").value.trim();
+      const pin = document.getElementById("loginPin").value.trim();
+      if (!nome) return alert("Informe seu nome.");
+      if (pin !== SUPABASE_CONFIG.pin) return alert("PIN incorreto (use 2027).");
+      operador = nome;
+      sessionStorage.setItem(OP_KEY, nome);
+      sessionStorage.setItem(AUTH_KEY, "1");
+      document.getElementById("telaLogin").hidden = true;
+      aplicarOp();
+      iniciarSupabase();
+    });
+
+    renderPills();
+    renderBoard();
+  </script>
+</body>
+</html>
