@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Workspace &amp; Kanban NUCOM v6 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Workspace &amp; Kanban NUCOM v7 — Retiro Espiritual 2027 (IBCT)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -151,6 +151,24 @@
     .lbl-mgr-row { display: grid; grid-template-columns: 36px 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
     .lbl-mgr-row input[type="color"] { width: 36px; height: 34px; padding: 2px; border: 1px solid var(--bd); border-radius: 6px; cursor: pointer; }
 
+
+    /* Tabela de E-mails / Time v7 */
+    .team-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .team-toolbar input[type="search"], .team-toolbar select { padding: 7px 10px; border: 1px solid var(--bd); border-radius: 8px; font: inherit; font-size: 12.5px; }
+    .team-toolbar input[type="search"] { flex: 1; min-width: 200px; }
+    .team-bulk-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; background: #f1f5f9; border: 1px solid var(--bd); border-radius: 8px; padding: 7px 10px; margin-bottom: 8px; font-size: 12px; }
+    .team-table-wrap { max-height: 310px; overflow-y: auto; border: 1px solid var(--bd); border-radius: 8px; }
+    .team-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .team-table th, .team-table td { padding: 6px 8px; border-bottom: 1px solid #f1f5f9; text-align: left; vertical-align: middle; }
+    .team-table th { background: #f8fafc; font-size: 11px; text-transform: uppercase; color: var(--mu); position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--bd); }
+    .team-table tr.inativo { opacity: 0.58; background: #f8fafc; }
+    .team-table input[type="text"], .team-table input[type="email"] { width: 100%; padding: 5px 7px; border: 1px solid var(--bd); border-radius: 6px; font: inherit; font-size: 12px; background: #fff; }
+    .team-table input[type="color"] { width: 28px; height: 28px; padding: 1px; border: 1px solid var(--bd); border-radius: 6px; cursor: pointer; }
+    .status-pill { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid transparent; cursor: pointer; white-space: nowrap; }
+    .status-pill.ativo { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .status-pill.inativo { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .member-opt.inativo { opacity: 0.55; border-style: dashed; }
+
     .team-row { display: grid; grid-template-columns: 34px 1fr 1fr 1.2fr auto; gap: 6px; align-items: center; margin-bottom: 8px; padding: 6px; background: #f8fafc; border: 1px solid var(--bd); border-radius: 8px; }
     .team-row input { padding: 6px 8px; border: 1px solid var(--bd); border-radius: 6px; font: inherit; font-size: 12.5px; width: 100%; }
     .team-row input[type="color"] { width: 32px; height: 32px; padding: 1px; }
@@ -227,7 +245,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v6</strong> (01/12/2026 · <code>kanban-nucom-retiro-2027-v6</code>)</div>
+    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v7</strong> (01/12/2026 · <code>kanban-nucom-retiro-2027-v7</code>)</div>
     <div>Múltiplos Quadros · Time, Fornecedores, Etiquetas &amp; Checklists · Supabase <code>nucom_kanban</code></div>
   </footer>
 
@@ -265,6 +283,7 @@
             <span>Membros / Time atribuídos (recebem em cópia no Gmail)</span>
             <button type="button" class="btn-xs" onclick="abrirModalEquipe()">👥 Gerenciar Time</button>
           </label>
+          <input id="cMembrosBusca" type="search" placeholder="🔍 Buscar na tabela de e-mails / time cadastrado..." style="margin-bottom:6px;padding:6px 9px;font-size:12.5px;">
           <div id="cMembrosPicker" class="lbl-picker"></div>
         </div>
 
@@ -355,18 +374,54 @@
 
   <!-- Modal Time / Equipe da Área de Trabalho -->
   <div id="modalEquipe" class="modal-bg" hidden>
-    <div class="modal" style="max-width:720px;">
-      <h2>Time / Equipe da Área de Trabalho</h2>
-      <p style="font-size:12.5px;color:var(--mu);margin-top:0;">Cadastre os colaboradores com seus e-mails para atribuir cartões, filtrar demandas e enviar notificações via Gmail.</p>
-      <div id="teamMgrList"></div>
-      <div style="border-top:1px solid var(--bd);padding-top:10px;margin-top:10px;">
-        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">Adicionar colaborador ao Time</label>
+    <div class="modal" style="max-width:860px;">
+      <h2>Time / Equipe &amp; Tabela de E-mails Cadastrados</h2>
+      <p style="font-size:12.5px;color:var(--mu);margin-top:0;">Por padrão, <strong>Secretaria</strong>, <strong>NUCOM</strong> e <strong>Coordenação</strong> já vêm vinculados aos novos cartões. Busque na tabela abaixo, desative/ative e-mails sem apagar ou selecione vários com checkbox para exclusão em lote.</p>
+      <div class="team-toolbar">
+        <input id="teamBusca" type="search" placeholder="🔍 Buscar na tabela por nome, função ou e-mail...">
+        <select id="teamFiltroStatus">
+          <option value="todos">Mostrar: Todos</option>
+          <option value="ativos">Somente Ativos</option>
+          <option value="inativos">Somente Desativados</option>
+          <option value="com_email">Somente com E-mail</option>
+        </select>
+      </div>
+      <div class="team-bulk-bar">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:700;">
+            <input type="checkbox" id="teamSelAll"> Selecionar todos visíveis
+          </label>
+          <span id="teamSelCount" style="color:var(--mu);">0 selecionado(s)</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" id="btnBulkAtivar" class="btn-xs" style="color:#166534;border-color:#86efac;background:#dcfce7;">✓ Ativar selecionados</button>
+          <button type="button" id="btnBulkDesativar" class="btn-xs">⏸ Desativar selecionados</button>
+          <button type="button" id="btnBulkExcluir" class="btn-xs" style="color:var(--red);border-color:#fecaca;background:#fef2f2;">🗑 Apagar selecionados</button>
+        </div>
+      </div>
+      <div class="team-table-wrap">
+        <table class="team-table">
+          <thead>
+            <tr>
+              <th style="width:28px;"></th>
+              <th style="width:36px;">Cor</th>
+              <th>Nome / Colaborador</th>
+              <th>Função / Ministério</th>
+              <th>E-mail</th>
+              <th style="width:110px;">Status</th>
+            </tr>
+          </thead>
+          <tbody id="teamMgrList"></tbody>
+        </table>
+      </div>
+      <div style="border-top:1px solid var(--bd);padding-top:10px;margin-top:12px;">
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">+ Incluir novo colaborador / e-mail na tabela</label>
         <div class="team-row">
           <input id="novoMemCor" type="color" value="#2563eb" title="Cor do avatar">
-          <input id="novoMemNome" type="text" placeholder="Nome (ex.: Aldila)">
-          <input id="novoMemPapel" type="text" placeholder="Função (ex.: Secretaria)">
+          <input id="novoMemNome" type="text" placeholder="Nome (ex.: Maria Clara)">
+          <input id="novoMemPapel" type="text" placeholder="Função (ex.: NUCOM)">
           <input id="novoMemEmail" type="email" placeholder="email@exemplo.com">
-          <button type="button" id="btnAddMem" class="btn btn-primary">+ Adicionar</button>
+          <button type="button" id="btnAddMem" class="btn btn-primary">+ Incluir</button>
         </div>
       </div>
       <div class="modal-btns">
@@ -480,13 +535,13 @@
     ];
 
     const DEFAULT_EQUIPE = [
-      { id: "m_sec", nome: "Secretaria IBCT (Aldila)", papel: "Interlocutora / Check-in", email: "ibcentral@gmail.com", cor: "#1e3a5f" },
-      { id: "m_coord", nome: "Coordenação (Mauro & Deuzinha)", papel: "Coordenação Geral", email: "hqcastro@gmail.com", cor: "#0d9488" },
-      { id: "m_nucom", nome: "Equipe NUCOM", papel: "Comunicação & Artes", email: "", cor: "#7c3aed" },
-      { id: "m_cross", nome: "Ministério CROSS (Pr. David & Kamila)", papel: "Infantil (0–11)", email: "", cor: "#d97706" },
-      { id: "m_liga", nome: "Ministério LIGA (Pr. Guilherme Heinke)", papel: "Adolescentes (12–17)", email: "", cor: "#2563eb" },
-      { id: "m_esp", nome: "Esportes (Vítor / Alisson / Ana)", papel: "Gincanas & Jogos", email: "", cor: "#16a34a" },
-      { id: "m_transp", nome: "Transporte (MM Alfredo Gama)", papel: "Caravana & Kombi", email: "", cor: "#db2777" }
+      { id: "m_sec", nome: "Secretaria IBCT (Aldila)", papel: "Interlocutora / Check-in", email: "ibcentral@gmail.com", cor: "#1e3a5f", ativo: true },
+      { id: "m_nucom", nome: "Equipe NUCOM", papel: "Comunicação & Artes", email: "", cor: "#7c3aed", ativo: true },
+      { id: "m_coord", nome: "Coordenação (Mauro & Deuzinha)", papel: "Coordenação Geral", email: "hqcastro@gmail.com", cor: "#0d9488", ativo: true },
+      { id: "m_cross", nome: "Ministério CROSS (Pr. David & Kamila)", papel: "Infantil (0–11)", email: "", cor: "#d97706", ativo: true },
+      { id: "m_liga", nome: "Ministério LIGA (Pr. Guilherme Heinke)", papel: "Adolescentes (12–17)", email: "", cor: "#2563eb", ativo: true },
+      { id: "m_esp", nome: "Esportes (Vítor / Alisson / Ana)", papel: "Gincanas & Jogos", email: "", cor: "#16a34a", ativo: true },
+      { id: "m_transp", nome: "Transporte (MM Alfredo Gama)", papel: "Caravana & Kombi", email: "", cor: "#db2777", ativo: true }
     ];
 
     const DEFAULT_COLUNAS_NUCOM = [
@@ -623,7 +678,7 @@
       }
       return {
         workspaceNome: raw.workspaceNome || "Área de Trabalho — Retiro Espiritual 2027 (IBCT)",
-        equipe: Array.isArray(raw.equipe) && raw.equipe.length ? raw.equipe : DEFAULT_EQUIPE.map(m => ({ ...m })),
+        equipe: (Array.isArray(raw.equipe) && raw.equipe.length ? raw.equipe : DEFAULT_EQUIPE).map(m => ({ ...m, ativo: m.ativo !== false })),
         fornecedores: Array.isArray(raw.fornecedores) && raw.fornecedores.length ? raw.fornecedores : DEFAULT_FORNECEDORES.map(f => ({ ...f })),
         etiquetas: Array.isArray(raw.etiquetas) ? raw.etiquetas : DEFAULT_ETIQUETAS.map(e => ({ ...e })),
         quadros
@@ -749,9 +804,9 @@
         `<button type="button" class="board-tab" onclick="abrirModalQuadro(null)" title="Criar novo quadro na Área de Trabalho">+ Novo Quadro</button>`;
 
       const qAtivo = getQuadroAtivo();
-      const membrosQuadro = (qAtivo.membros && qAtivo.membros.length)
+      const membrosQuadro = ((qAtivo.membros && qAtivo.membros.length)
         ? qAtivo.membros.map(id => getMembro(id)).filter(Boolean)
-        : boardConfig.equipe;
+        : boardConfig.equipe).filter(m => m.ativo !== false);
 
       document.getElementById("wsTeamAvatars").innerHTML = membrosQuadro.slice(0, 7).map(m =>
         `<span class="avatar" style="background:${esc(m.cor || "#2563eb")}" title="${esc(m.nome)}${m.email ? " · " + m.email : ""}" onclick="abrirModalEquipe()">${esc(getIniciais(m.nome))}</span>`
@@ -805,8 +860,10 @@
       const c = cards.find(x => x.id === id);
       if (!c) return;
       const ccEmails = (c.membros || [])
-        .map(mid => getMembro(mid)?.email)
-        .filter(em => em && em.toLowerCase() !== SUPABASE_CONFIG.emailSecretaria.toLowerCase());
+        .map(mid => getMembro(mid))
+        .filter(m => m && m.ativo !== false && m.email)
+        .map(m => m.email)
+        .filter(em => em.toLowerCase() !== SUPABASE_CONFIG.emailSecretaria.toLowerCase());
       const ccUnique = [...new Set(ccEmails)].join(",");
       abrirGmail(
         SUPABASE_CONFIG.emailSecretaria,
@@ -819,7 +876,7 @@
     document.getElementById("btnGmailEquipe").onclick = () => {
       const q = getQuadroAtivo();
       const memIds = (q.membros && q.membros.length) ? q.membros : boardConfig.equipe.map(m => m.id);
-      const emails = [...new Set(memIds.map(id => getMembro(id)?.email).filter(Boolean))];
+      const emails = [...new Set(memIds.map(id => getMembro(id)).filter(m => m && m.ativo !== false && m.email).map(m => m.email))];
       const to = emails[0] || SUPABASE_CONFIG.emailSecretaria;
       const cc = emails.slice(1).join(",");
       abrirGmail(
@@ -1145,14 +1202,28 @@
 
     function renderModalMembros() {
       const box = document.getElementById("cMembrosPicker");
-      box.innerHTML = boardConfig.equipe.map(m => {
+      const q = (document.getElementById("cMembrosBusca")?.value || "").trim().toLowerCase();
+      const lista = boardConfig.equipe.filter(m => {
+        const isAtivo = m.ativo !== false;
+        const isSel = modalMembros.includes(m.id);
+        if (!isAtivo && !isSel) return false;
+        if (!q) return true;
+        return [m.nome, m.papel, m.email].join(" ").toLowerCase().includes(q);
+      });
+      if (!lista.length) {
+        box.innerHTML = `<span style="font-size:12px;color:var(--mu);">Nenhum membro ou e-mail encontrado.</span>`;
+        return;
+      }
+      box.innerHTML = lista.map(m => {
         const sel = modalMembros.includes(m.id);
-        return `<button type="button" class="member-opt ${sel ? "selected" : ""}" onclick="toggleModalMembro('${m.id}')">
+        const inat = m.ativo === false;
+        return `<button type="button" class="member-opt ${sel ? "selected" : ""} ${inat ? "inativo" : ""}" onclick="toggleModalMembro('${m.id}')" title="${esc(m.email || "Sem e-mail cadastrado")}">
           <span class="avatar avatar-sm" style="background:${esc(m.cor || "#2563eb")};margin:0;">${esc(getIniciais(m.nome))}</span>
-          <span>${esc(m.nome)}</span>
+          <span>${esc(m.nome)}${m.email ? ` <small style="opacity:.75">(${esc(m.email)})</small>` : ""}${inat ? " [Desativado]" : ""}</span>
         </button>`;
       }).join("");
     }
+    document.getElementById("cMembrosBusca").addEventListener("input", renderModalMembros);
 
     window.toggleModalMembro = function(id) {
       if (modalMembros.includes(id)) modalMembros = modalMembros.filter(x => x !== id);
@@ -1293,6 +1364,7 @@
         document.getElementById("cObs").value = c.obs || "";
         modalEtiquetas = [...(c.etiquetas || [])];
         modalMembros = [...(c.membros || [])];
+        if (document.getElementById("cMembrosBusca")) document.getElementById("cMembrosBusca").value = "";
         modalChecklist = (c.checklist || []).map(x => ({ ...x }));
         btnEx.hidden = false;
       } else {
@@ -1305,7 +1377,8 @@
         document.getElementById("cCpx").value = "Média";
         popularSelectFornecedores("");
         modalEtiquetas = [];
-        modalMembros = [];
+        modalMembros = ["m_sec", "m_nucom", "m_coord"].filter(mid => boardConfig.equipe.some(m => m.id === mid && m.ativo !== false));
+        if (document.getElementById("cMembrosBusca")) document.getElementById("cMembrosBusca").value = "";
         modalChecklist = [];
         btnEx.hidden = true;
       }
@@ -1368,27 +1441,87 @@
     document.getElementById("btnEtiquetas").onclick = () => abrirModalEtiquetas();
     document.getElementById("btnFecharLbl").onclick = () => { document.getElementById("modalEtiquetas").hidden = true; };
 
-    // Gerenciador de Equipe / Time
+    // Gerenciador de Equipe / Time (Tabela pesquisável, Desativar/Ativar e Exclusão em Lote com Checkbox)
+    let teamSelectedIds = new Set();
+
     window.abrirModalEquipe = function() {
+      teamSelectedIds.clear();
       renderMgrEquipe();
       document.getElementById("modalEquipe").hidden = false;
     };
 
-    function renderMgrEquipe() {
-      document.getElementById("teamMgrList").innerHTML = boardConfig.equipe.map((m, i) => `
-        <div class="team-row">
-          <input type="color" value="${esc(m.cor || "#2563eb")}" onchange="editarMembro(${i}, 'cor', this.value)" title="Cor">
-          <input type="text" value="${esc(m.nome)}" onchange="editarMembro(${i}, 'nome', this.value)" placeholder="Nome">
-          <input type="text" value="${esc(m.papel || "")}" onchange="editarMembro(${i}, 'papel', this.value)" placeholder="Função">
-          <input type="email" value="${esc(m.email || "")}" onchange="editarMembro(${i}, 'email', this.value)" placeholder="E-mail">
-          <button type="button" class="btn-xs" style="color:var(--red);" onclick="excluirMembro(${i})">Excluir</button>
-        </div>
-      `).join("");
+    function getEquipeFiltrada() {
+      const q = (document.getElementById("teamBusca")?.value || "").trim().toLowerCase();
+      const st = document.getElementById("teamFiltroStatus")?.value || "todos";
+      return boardConfig.equipe.map((m, i) => ({ m, i })).filter(({ m }) => {
+        const isAtivo = m.ativo !== false;
+        if (st === "ativos" && !isAtivo) return false;
+        if (st === "inativos" && isAtivo) return false;
+        if (st === "com_email" && !(m.email || "").trim()) return false;
+        if (!q) return true;
+        return [m.nome, m.papel, m.email].join(" ").toLowerCase().includes(q);
+      });
     }
 
-    window.editarMembro = async function(idx, campo, val) {
-      if (campo === "nome" && !val.trim()) return;
-      boardConfig.equipe[idx][campo] = val.trim();
+    function atualizarContagemTeamSel(visiveis) {
+      const cntEl = document.getElementById("teamSelCount");
+      if (cntEl) cntEl.textContent = `${teamSelectedIds.size} selecionado(s)`;
+      const selAll = document.getElementById("teamSelAll");
+      if (selAll) {
+        selAll.checked = visiveis.length > 0 && visiveis.every(({ m }) => teamSelectedIds.has(m.id));
+      }
+    }
+
+    function renderMgrEquipe() {
+      const visiveis = getEquipeFiltrada();
+      const tbody = document.getElementById("teamMgrList");
+      if (!visiveis.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--mu);padding:14px;">Nenhum e-mail ou colaborador encontrado na tabela.</td></tr>`;
+        atualizarContagemTeamSel([]);
+        return;
+      }
+      tbody.innerHTML = visiveis.map(({ m, i }) => {
+        const isAtivo = m.ativo !== false;
+        const checked = teamSelectedIds.has(m.id) ? "checked" : "";
+        return `
+          <tr class="${isAtivo ? "" : "inativo"}">
+            <td><input type="checkbox" ${checked} onchange="toggleSelMembro('${m.id}', this.checked)"></td>
+            <td><input type="color" value="${esc(m.cor || "#2563eb")}" onchange="editarMembro(${i}, 'cor', this.value)" title="Cor"></td>
+            <td><input type="text" value="${esc(m.nome)}" onchange="editarMembro(${i}, 'nome', this.value)" placeholder="Nome"></td>
+            <td><input type="text" value="${esc(m.papel || "")}" onchange="editarMembro(${i}, 'papel', this.value)" placeholder="Função"></td>
+            <td><input type="email" value="${esc(m.email || "")}" onchange="editarMembro(${i}, 'email', this.value)" placeholder="E-mail"></td>
+            <td>
+              <button type="button" class="status-pill ${isAtivo ? "ativo" : "inativo"}" onclick="alternarAtivoMembro(${i})" title="Clique para ${isAtivo ? "desativar" : "ativar"} sem apagar">
+                ${isAtivo ? "● Ativo" : "⏸ Desativado"}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+      atualizarContagemTeamSel(visiveis);
+    }
+
+    window.toggleSelMembro = function(id, checked) {
+      if (checked) teamSelectedIds.add(id);
+      else teamSelectedIds.delete(id);
+      atualizarContagemTeamSel(getEquipeFiltrada());
+    };
+
+    document.getElementById("teamSelAll").addEventListener("change", e => {
+      const visiveis = getEquipeFiltrada();
+      if (e.target.checked) visiveis.forEach(({ m }) => teamSelectedIds.add(m.id));
+      else visiveis.forEach(({ m }) => teamSelectedIds.delete(m.id));
+      renderMgrEquipe();
+    });
+
+    document.getElementById("teamBusca").addEventListener("input", renderMgrEquipe);
+    document.getElementById("teamFiltroStatus").addEventListener("change", renderMgrEquipe);
+
+    window.alternarAtivoMembro = async function(idx) {
+      const m = boardConfig.equipe[idx];
+      if (!m) return;
+      m.ativo = (m.ativo === false);
+      renderMgrEquipe();
       renderWorkspaceBar();
       renderFiltrosAux();
       renderModalMembros();
@@ -1396,12 +1529,43 @@
       await salvarConfigNuvem();
     };
 
-    window.excluirMembro = async function(idx) {
-      const rem = boardConfig.equipe[idx];
-      if (!confirm(`Remover "${rem.nome}" do Time?`)) return;
-      boardConfig.equipe.splice(idx, 1);
-      modalMembros = modalMembros.filter(id => id !== rem.id);
+    async function aplicarLoteAtivo(novoEstado) {
+      if (!teamSelectedIds.size) return alert("Marque pelo menos um colaborador com o checkbox.");
+      boardConfig.equipe.forEach(m => {
+        if (teamSelectedIds.has(m.id)) m.ativo = novoEstado;
+      });
       renderMgrEquipe();
+      renderWorkspaceBar();
+      renderFiltrosAux();
+      renderModalMembros();
+      renderBoard();
+      await salvarConfigNuvem();
+    }
+
+    document.getElementById("btnBulkAtivar").onclick = () => aplicarLoteAtivo(true);
+    document.getElementById("btnBulkDesativar").onclick = () => aplicarLoteAtivo(false);
+
+    document.getElementById("btnBulkExcluir").onclick = async () => {
+      const qtd = teamSelectedIds.size;
+      if (!qtd) return alert("Marque os colaboradores/e-mails que deseja apagar usando os checkboxes.");
+      if (!confirm(`Apagar permanentemente ${qtd} colaborador(es)/e-mail(s) selecionado(s)?
+
+(Dica: se quiser apenas pausar o envio de e-mails sem perder o cadastro, use "Desativar selecionados".)`)) return;
+      boardConfig.equipe = boardConfig.equipe.filter(m => !teamSelectedIds.has(m.id));
+      modalMembros = modalMembros.filter(id => !teamSelectedIds.has(id));
+      modalQMembros = modalQMembros.filter(id => !teamSelectedIds.has(id));
+      teamSelectedIds.clear();
+      renderMgrEquipe();
+      renderWorkspaceBar();
+      renderFiltrosAux();
+      renderModalMembros();
+      renderBoard();
+      await salvarConfigNuvem();
+    };
+
+    window.editarMembro = async function(idx, campo, val) {
+      if (campo === "nome" && !val.trim()) return;
+      boardConfig.equipe[idx][campo] = val.trim();
       renderWorkspaceBar();
       renderFiltrosAux();
       renderModalMembros();
@@ -1415,7 +1579,7 @@
       const email = document.getElementById("novoMemEmail").value.trim();
       const cor = document.getElementById("novoMemCor").value;
       if (!nome) return alert("Informe o nome do colaborador.");
-      boardConfig.equipe.push({ id: "m_" + Date.now().toString(36), nome, papel, email, cor });
+      boardConfig.equipe.push({ id: "m_" + Date.now().toString(36), nome, papel, email, cor, ativo: true });
       document.getElementById("novoMemNome").value = "";
       document.getElementById("novoMemPapel").value = "";
       document.getElementById("novoMemEmail").value = "";
@@ -1747,7 +1911,7 @@
       const blob = new Blob(["\uFEFF" + head.concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "workspace-kanban-retiro-2027-v6.csv";
+      a.download = "workspace-kanban-retiro-2027-v7.csv";
       a.click();
     };
 
