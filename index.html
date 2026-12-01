@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Workspace &amp; Kanban NUCOM v7 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Workspace &amp; Kanban NUCOM v9 — Retiro Espiritual 2027 (IBCT)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -173,6 +173,25 @@
     .team-row input { padding: 6px 8px; border: 1px solid var(--bd); border-radius: 6px; font: inherit; font-size: 12.5px; width: 100%; }
     .team-row input[type="color"] { width: 32px; height: 32px; padding: 1px; }
     @media (max-width: 640px) { .team-row { grid-template-columns: 32px 1fr 1fr; } }
+
+    .chk-item { cursor: grab; }
+    .chk-item.dragging { opacity: 0.45; background: #e2e8f0; }
+    .chk-item.drag-over-item { border-top: 2.5px solid var(--ac); }
+    .chk-handle { color: #94a3b8; font-weight: 800; cursor: grab; user-select: none; font-size: 14px; line-height: 1; padding: 0 2px; }
+    .fin-box { border: 1px solid var(--bd); border-radius: 9px; padding: 11px; background: #f8fafc; margin-top: 10px; margin-bottom: 10px; }
+    .fin-box h4 { margin: 0 0 8px; font-size: 12.5px; color: var(--pr); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .cnpj-pill { display: inline-flex; align-items: center; gap: 6px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; }
+    .orc-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+    .orc-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff; border: 1px solid var(--bd); border-radius: 7px; padding: 5px 8px; font-size: 12px; }
+    .orc-item-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: #334155; }
+    .fin-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+    .f-badge { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; display: inline-flex; align-items: center; gap: 3px; }
+    .fb-orc { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .fb-pago { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .fb-nf-ok { background: #f0fdf4; color: #166534; border: 1px solid #86efac; }
+    .fb-nf-pend { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .chk-inline { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: #1e293b; cursor: pointer; }
+    .chk-inline input { width: 16px; height: 16px; accent-color: #16a34a; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -245,7 +264,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v7</strong> (01/12/2026 · <code>kanban-nucom-retiro-2027-v7</code>)</div>
+    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v9</strong> (01/12/2026 · <code>kanban-nucom-retiro-2027-v9</code>)</div>
     <div>Múltiplos Quadros · Time, Fornecedores, Etiquetas &amp; Checklists · Supabase <code>nucom_kanban</code></div>
   </footer>
 
@@ -332,6 +351,10 @@
           </div>
         </div>
         <div id="cFornPreview" class="forn-preview" hidden></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;">
+          <button type="button" id="btnOrcWhats" class="btn-xs" style="background:#dcfce7;border-color:#86efac;color:#166534;">💬 Solicitar Orçamento (WhatsApp)</button>
+          <button type="button" id="btnOrcGmail" class="btn-xs btn-mail">✉ Solicitar Orçamento (Gmail)</button>
+        </div>
         <div class="field" style="margin-top:8px;">
           <label>Fornecedor / Destino (texto complementar)</label>
           <input id="cForn" placeholder="Ex.: Mais Gráfica / Malharia">
@@ -342,6 +365,83 @@
         </div>
         <div class="field"><label>Medidas / Material / Especificação técnica</label><input id="cSpec" placeholder="Ex.: 4,00m x 2,00m · Lona ou sublimação"></div>
         <div class="field"><label>Observações / Referência Drive / E-mail</label><textarea id="cObs" rows="2" placeholder="Detalhes de entrega, link do arquivo ou aprovação..."></textarea></div>
+
+        <div class="fin-box">
+          <h4>
+            <span>📄 Orçamentos em PDF</span>
+            <label class="btn-xs" style="background:#fff;cursor:pointer;">
+              + Anexar PDF
+              <input id="cOrcPdfInput" type="file" accept="application/pdf,.pdf" multiple hidden>
+            </label>
+          </h4>
+          <div style="font-size:11px;color:var(--mu);margin-bottom:4px;">Anexe os orçamentos recebidos dos fornecedores (PDF até 1,5 MB cada).</div>
+          <div id="cOrcList" class="orc-list"></div>
+        </div>
+
+        <div class="fin-box">
+          <h4><span>💰 Controle de Pagamento Realizado</span></h4>
+          <div style="margin-bottom:8px;">
+            <label class="chk-inline"><input type="checkbox" id="cPago"> Pagamento realizado</label>
+          </div>
+          <div class="row3">
+            <div class="field" style="margin-bottom:0;">
+              <label>Valor pago (R$)</label>
+              <input id="cPagoValor" type="text" placeholder="Ex.: 1.250,00">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Data do pagamento</label>
+              <input id="cPagoData" type="date">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Forma de pagamento</label>
+              <select id="cPagoForma">
+                <option value="PIX">PIX</option>
+                <option value="Dinheiro (espécie)">Dinheiro (espécie)</option>
+                <option value="Cartão de Crédito">Cartão de Crédito</option>
+                <option value="Cartão de Débito">Cartão de Débito</option>
+                <option value="Transferência / TED">Transferência / TED</option>
+                <option value="Boleto">Boleto</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="fin-box">
+          <h4>
+            <span>🧾 Controle de Nota Fiscal (NF)</span>
+            <span class="cnpj-pill">
+              CNPJ IBCT: 00.108.613/0001-47
+              <button type="button" class="btn-xs" onclick="copiarCnpjIgreja()" title="Copiar CNPJ da Igreja">📋 Copiar</button>
+            </span>
+          </h4>
+          <div style="margin-bottom:8px;">
+            <label class="chk-inline"><input type="checkbox" id="cNfRecebida"> Nota Fiscal recebida (emitida p/ CNPJ 00.108.613/0001-47)</label>
+          </div>
+          <div class="row3">
+            <div class="field" style="margin-bottom:0;">
+              <label>Nº da NF / Chave</label>
+              <input id="cNfNumero" type="text" placeholder="Ex.: NF 00412">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Data recebimento NF</label>
+              <input id="cNfData" type="date">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Obs. NF / Tesouraria</label>
+              <input id="cNfObs" type="text" placeholder="Ex.: Entregue p/ Tesouraria">
+            </div>
+          </div>
+          <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+              <span style="font-size:12px;font-weight:700;color:#1e3a5f;">📎 Nota Fiscal em PDF (separada dos orçamentos)</span>
+              <label class="btn-xs" style="background:#fff;cursor:pointer;">
+                + Anexar NF (PDF)
+                <input id="cNfPdfInput" type="file" accept="application/pdf,.pdf" multiple hidden>
+              </label>
+            </div>
+            <div id="cNfPdfList" class="orc-list"></div>
+          </div>
+        </div>
         <div class="modal-btns">
           <button type="button" id="btnExcluir" class="btn" style="color:var(--red);margin-right:auto;" hidden>Excluir</button>
           <button type="button" id="btnCopiarMail" class="btn">📋 Copiar p/ E-mail</button>
@@ -511,7 +611,8 @@
       url: "https://potijcpswtjttvwrlvto.supabase.co",
       anonKey: "sb_publishable_qGvw72g8ub1MuUdcrUldgg_jAXTNH0E",
       pin: "2027",
-      emailSecretaria: "ibcentral@gmail.com"
+      emailSecretaria: "ibcentral@gmail.com",
+      cnpjIgreja: "00.108.613/0001-47"
     };
 
     const CONFIG_ROW_ID = "__BOARD_CONFIG__";
@@ -656,6 +757,9 @@
     let modalEtiquetas = [];
     let modalMembros = [];
     let modalChecklist = [];
+    let modalOrcamentos = [];
+    let modalNfPdfs = [];
+    let chkDragIdx = null;
     let modalQMembros = [];
 
     function normalizarConfig(raw) {
@@ -706,7 +810,10 @@
         fornecedor: c.fornecedor !== undefined ? c.fornecedor : (def.fornecedor || ""),
         etiquetas: Array.isArray(c.etiquetas) ? c.etiquetas : (def.etiquetas ? [...def.etiquetas] : []),
         membros: Array.isArray(c.membros) ? c.membros : (def.membros ? [...def.membros] : []),
-        checklist: Array.isArray(c.checklist) ? c.checklist : (def.checklist ? def.checklist.map(x => ({ ...x })) : [])
+        checklist: Array.isArray(c.checklist) ? c.checklist : (def.checklist ? def.checklist.map(x => ({ ...x })) : []),
+        orcamentos: Array.isArray(c.orcamentos) ? c.orcamentos : [],
+        pagamento: (c.pagamento && typeof c.pagamento === "object") ? { pago: !!c.pagamento.pago, valor: c.pagamento.valor || "", data: c.pagamento.data || "", forma: c.pagamento.forma || "PIX" } : { pago: false, valor: "", data: "", forma: "PIX" },
+        notaFiscal: (c.notaFiscal && typeof c.notaFiscal === "object") ? { recebida: !!c.notaFiscal.recebida, numero: c.notaFiscal.numero || "", data: c.notaFiscal.data || "", obs: c.notaFiscal.obs || "", pdfs: Array.isArray(c.notaFiscal.pdfs) ? c.notaFiscal.pdfs : [] } : { recebida: false, numero: "", data: "", obs: "", pdfs: [] }
       };
     }
 
@@ -1023,6 +1130,13 @@
                         </div>
                       </div>
                     ` : ""}
+                    ${((c.orcamentos && c.orcamentos.length) || (c.pagamento && c.pagamento.pago) || (c.notaFiscal && (c.notaFiscal.recebida || (c.notaFiscal.pdfs && c.notaFiscal.pdfs.length)))) ? `
+                      <div class="fin-badges">
+                        ${(c.orcamentos && c.orcamentos.length) ? `<span class="f-badge fb-orc">📄 ${c.orcamentos.length} Orç.</span>` : ""}
+                        ${(c.pagamento && c.pagamento.pago) ? `<span class="f-badge fb-pago">💰 Pago${c.pagamento.valor ? " R$ " + esc(c.pagamento.valor) : ""} (${esc(c.pagamento.forma || "PIX")})</span>` : ""}
+                        ${(c.notaFiscal && c.notaFiscal.recebida) ? `<span class="f-badge fb-nf-ok">🧾 NF OK${c.notaFiscal.numero ? " · " + esc(c.notaFiscal.numero) : ""}${(c.notaFiscal.pdfs && c.notaFiscal.pdfs.length) ? " · 📎 " + c.notaFiscal.pdfs.length : ""}</span>` : ((c.notaFiscal && c.notaFiscal.pdfs && c.notaFiscal.pdfs.length) ? `<span class="f-badge fb-nf-ok">🧾 NF PDF (${c.notaFiscal.pdfs.length})</span>` : ((c.pagamento && c.pagamento.pago) ? `<span class="f-badge fb-nf-pend">🧾 Aguard. NF</span>` : ""))}
+                      </div>
+                    ` : ""}
                     ${c.obs ? `<div style="font-size:11.2px;color:#475569;margin-bottom:7px;">${esc(c.obs)}</div>` : ""}
                     <div class="card-actions">
                       <div style="display:flex;gap:4px;flex-wrap:wrap;">
@@ -1249,13 +1363,48 @@
       fill.style.background = pc.fill;
 
       list.innerHTML = modalChecklist.map((item, idx) => `
-        <div class="chk-item ${item.ok ? "checked" : ""}">
+        <div class="chk-item ${item.ok ? "checked" : ""}" draggable="true"
+             ondragstart="onChkDragStart(event, ${idx})"
+             ondragover="onChkDragOver(event)"
+             ondragleave="onChkDragLeave(event)"
+             ondrop="onChkDrop(event, ${idx})"
+             ondragend="onChkDragEnd(event)">
+          <span class="chk-handle" title="Arraste para reordenar">⋮⋮</span>
           <input type="checkbox" ${item.ok ? "checked" : ""} onchange="toggleChkItem(${idx})" title="Marcar como concluído">
           <input type="text" class="chk-text-inp" value="${esc(item.t)}" onchange="editarChkItem(${idx}, this.value)" title="Clique para editar o texto do item">
           <button type="button" class="btn-xs" style="color:var(--red);" onclick="delChkItem(${idx})" title="Remover item">✕</button>
         </div>
       `).join("");
     }
+
+    window.onChkDragStart = function(e, idx) {
+      chkDragIdx = idx;
+      e.dataTransfer.effectAllowed = "move";
+      e.currentTarget.classList.add("dragging");
+    };
+    window.onChkDragOver = function(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      e.currentTarget.classList.add("drag-over-item");
+    };
+    window.onChkDragLeave = function(e) {
+      e.currentTarget.classList.remove("drag-over-item");
+    };
+    window.onChkDrop = function(e, targetIdx) {
+      e.preventDefault();
+      e.currentTarget.classList.remove("drag-over-item");
+      if (chkDragIdx === null || chkDragIdx === targetIdx) return;
+      const [moved] = modalChecklist.splice(chkDragIdx, 1);
+      modalChecklist.splice(targetIdx, 0, moved);
+      chkDragIdx = null;
+      renderModalChecklist();
+      renderModalOrcamentos();
+      renderModalNfPdfs();
+    };
+    window.onChkDragEnd = function(e) {
+      chkDragIdx = null;
+      document.querySelectorAll(".chk-item").forEach(el => el.classList.remove("dragging", "drag-over-item"));
+    };
 
     window.toggleChkItem = function(idx) {
       modalChecklist[idx].ok = !modalChecklist[idx].ok;
@@ -1343,6 +1492,171 @@
       atualizarPreviewFornecedor();
     });
 
+    window.copiarCnpjIgreja = async function() {
+      try {
+        await navigator.clipboard.writeText(SUPABASE_CONFIG.cnpjIgreja);
+        alert("CNPJ copiado: " + SUPABASE_CONFIG.cnpjIgreja);
+      } catch {
+        prompt("Copie o CNPJ da Igreja:", SUPABASE_CONFIG.cnpjIgreja);
+      }
+    };
+
+    function montarPedidoOrcamento() {
+      const titulo = document.getElementById("cTitulo").value.trim() || "Demanda Retiro 2027";
+      const spec = document.getElementById("cSpec").value.trim() || "Conforme especificação";
+      const prazo = document.getElementById("cPrazo").value.trim() || "A combinar";
+      const f = getFornecedor(document.getElementById("cFornId").value);
+      const saudacao = f && f.responsavel ? `Olá, ${f.responsavel} (${f.nome})!` : (f ? `Olá, equipe ${f.nome}!` : "Olá!");
+      return [
+        saudacao,
+        ``,
+        `Gostaria de solicitar um orçamento para o Retiro Espiritual 2027 da Igreja Batista Central de Taguatinga (IBCT):`,
+        `- Item/Peça: ${titulo}`,
+        `- Especificações / Medidas: ${spec}`,
+        `- Prazo desejado: ${prazo}`,
+        ``,
+        `Dados para orçamento / Nota Fiscal:`,
+        `- Igreja Batista Central de Taguatinga (IBCT)`,
+        `- CNPJ: ${SUPABASE_CONFIG.cnpjIgreja}`,
+        `- E-mail p/ envio: ${SUPABASE_CONFIG.emailSecretaria}`,
+        ``,
+        `Aguardo retorno com valores, prazo de produção e forma de pagamento. Obrigado!`
+      ].join("\n");
+    }
+
+    document.getElementById("btnOrcWhats").onclick = () => {
+      const f = getFornecedor(document.getElementById("cFornId").value);
+      const telDigits = f && f.telefone ? f.telefone.replace(/\D/g, "") : "";
+      const txt = encodeURIComponent(montarPedidoOrcamento());
+      if (telDigits) {
+        const num = telDigits.startsWith("55") ? telDigits : ("55" + telDigits);
+        window.open(`https://wa.me/${num}?text=${txt}`, "_blank", "noopener");
+      } else {
+        window.open(`https://wa.me/?text=${txt}`, "_blank", "noopener");
+      }
+    };
+
+    document.getElementById("btnOrcGmail").onclick = () => {
+      const titulo = document.getElementById("cTitulo").value.trim() || "Item Retiro 2027";
+      abrirGmail(
+        "",
+        SUPABASE_CONFIG.emailSecretaria,
+        `[Solicitação de Orçamento · IBCT Retiro 2027] ${titulo}`,
+        montarPedidoOrcamento()
+      );
+    };
+
+    function renderModalOrcamentos() {
+      const box = document.getElementById("cOrcList");
+      if (!modalOrcamentos.length) {
+        box.innerHTML = `<div style="font-size:11.5px;color:#94a3b8;">Nenhum orçamento PDF anexado.</div>`;
+        return;
+      }
+      box.innerHTML = modalOrcamentos.map((o, i) => `
+        <div class="orc-item">
+          <span class="orc-item-name" title="${esc(o.nome)}">📄 ${esc(o.nome)} <small style="color:var(--mu);font-weight:400;">(${Math.round((o.tamanho || 0) / 1024)} KB)</small></span>
+          <div style="display:flex;gap:4px;">
+            <a class="btn-xs" href="${o.dataUrl}" download="${esc(o.nome)}" style="text-decoration:none;">⬇ Baixar</a>
+            <button type="button" class="btn-xs" onclick="abrirPdfOrcamento(${i})">👁 Ver</button>
+            <button type="button" class="btn-xs" style="color:var(--red);" onclick="delOrcamento(${i})">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.abrirPdfOrcamento = function(idx) {
+      const o = modalOrcamentos[idx];
+      if (!o || !o.dataUrl) return;
+      const w = window.open("", "_blank");
+      if (w) {
+        w.document.write(`<title>${esc(o.nome)}</title><iframe src="${o.dataUrl}" style="width:100%;height:100vh;border:0;"></iframe>`);
+      }
+    };
+
+    window.delOrcamento = function(idx) {
+      modalOrcamentos.splice(idx, 1);
+      renderModalOrcamentos();
+    };
+
+    document.getElementById("cOrcPdfInput").addEventListener("change", e => {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        if (file.size > 1.5 * 1024 * 1024) {
+          alert(`O arquivo "${file.name}" excede 1,5 MB. Reduza o PDF para manter a sincronização rápida.`);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = ev => {
+          modalOrcamentos.push({
+            id: "orc_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+            nome: file.name,
+            tamanho: file.size,
+            dataUrl: ev.target.result,
+            addedAt: new Date().toISOString()
+          });
+          renderModalOrcamentos();
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = "";
+    });
+
+    function renderModalNfPdfs() {
+      const box = document.getElementById("cNfPdfList");
+      if (!modalNfPdfs.length) {
+        box.innerHTML = `<div style="font-size:11.5px;color:#94a3b8;">Nenhuma Nota Fiscal em PDF anexada.</div>`;
+        return;
+      }
+      box.innerHTML = modalNfPdfs.map((o, i) => `
+        <div class="orc-item" style="border-color:#86efac;background:#f0fdf4;">
+          <span class="orc-item-name" title="${esc(o.nome)}">🧾 ${esc(o.nome)} <small style="color:var(--mu);font-weight:400;">(${Math.round((o.tamanho || 0) / 1024)} KB)</small></span>
+          <div style="display:flex;gap:4px;">
+            <a class="btn-xs" href="${o.dataUrl}" download="${esc(o.nome)}" style="text-decoration:none;">⬇ Baixar</a>
+            <button type="button" class="btn-xs" onclick="abrirPdfNf(${i})">👁 Ver</button>
+            <button type="button" class="btn-xs" style="color:var(--red);" onclick="delNfPdf(${i})">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.abrirPdfNf = function(idx) {
+      const o = modalNfPdfs[idx];
+      if (!o || !o.dataUrl) return;
+      const w = window.open("", "_blank");
+      if (w) {
+        w.document.write(`<title>${esc(o.nome)}</title><iframe src="${o.dataUrl}" style="width:100%;height:100vh;border:0;"></iframe>`);
+      }
+    };
+
+    window.delNfPdf = function(idx) {
+      modalNfPdfs.splice(idx, 1);
+      renderModalNfPdfs();
+    };
+
+    document.getElementById("cNfPdfInput").addEventListener("change", e => {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        if (file.size > 1.5 * 1024 * 1024) {
+          alert(`O arquivo "${file.name}" excede 1,5 MB. Reduza o PDF para manter a sincronização rápida.`);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = ev => {
+          modalNfPdfs.push({
+            id: "nf_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+            nome: file.name,
+            tamanho: file.size,
+            dataUrl: ev.target.result,
+            addedAt: new Date().toISOString()
+          });
+          document.getElementById("cNfRecebida").checked = true;
+          renderModalNfPdfs();
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = "";
+    });
+
     window.abrirModal = function(id, defaultColId) {
       const m = document.getElementById("modalCard");
       const btnEx = document.getElementById("btnExcluir");
@@ -1366,6 +1680,18 @@
         modalMembros = [...(c.membros || [])];
         if (document.getElementById("cMembrosBusca")) document.getElementById("cMembrosBusca").value = "";
         modalChecklist = (c.checklist || []).map(x => ({ ...x }));
+        modalOrcamentos = (c.orcamentos || []).map(x => ({ ...x }));
+        const pg = c.pagamento || {};
+        document.getElementById("cPago").checked = !!pg.pago;
+        document.getElementById("cPagoValor").value = pg.valor || "";
+        document.getElementById("cPagoData").value = pg.data || "";
+        document.getElementById("cPagoForma").value = pg.forma || "PIX";
+        const nf = c.notaFiscal || {};
+        document.getElementById("cNfRecebida").checked = !!nf.recebida;
+        document.getElementById("cNfNumero").value = nf.numero || "";
+        document.getElementById("cNfData").value = nf.data || "";
+        document.getElementById("cNfObs").value = nf.obs || "";
+        modalNfPdfs = (nf.pdfs || []).map(x => ({ ...x }));
         btnEx.hidden = false;
       } else {
         const qAtivo = getQuadroAtivo();
@@ -1380,6 +1706,16 @@
         modalMembros = ["m_sec", "m_nucom", "m_coord"].filter(mid => boardConfig.equipe.some(m => m.id === mid && m.ativo !== false));
         if (document.getElementById("cMembrosBusca")) document.getElementById("cMembrosBusca").value = "";
         modalChecklist = [];
+        modalOrcamentos = [];
+        document.getElementById("cPago").checked = false;
+        document.getElementById("cPagoValor").value = "";
+        document.getElementById("cPagoData").value = "";
+        document.getElementById("cPagoForma").value = "PIX";
+        document.getElementById("cNfRecebida").checked = false;
+        document.getElementById("cNfNumero").value = "";
+        document.getElementById("cNfData").value = "";
+        document.getElementById("cNfObs").value = "";
+        modalNfPdfs = [];
         btnEx.hidden = true;
       }
       renderModalMembros();
@@ -1869,7 +2205,21 @@
         obs: document.getElementById("cObs").value.trim(),
         etiquetas: [...modalEtiquetas],
         membros: [...modalMembros],
-        checklist: modalChecklist.map(x => ({ ...x }))
+        checklist: modalChecklist.map(x => ({ ...x })),
+        orcamentos: modalOrcamentos.map(x => ({ ...x })),
+        pagamento: {
+          pago: document.getElementById("cPago").checked,
+          valor: document.getElementById("cPagoValor").value.trim(),
+          data: document.getElementById("cPagoData").value,
+          forma: document.getElementById("cPagoForma").value
+        },
+        notaFiscal: {
+          recebida: document.getElementById("cNfRecebida").checked,
+          numero: document.getElementById("cNfNumero").value.trim(),
+          data: document.getElementById("cNfData").value,
+          obs: document.getElementById("cNfObs").value.trim(),
+          pdfs: modalNfPdfs.map(x => ({ ...x }))
+        }
       };
       if (idExist) {
         const idx = cards.findIndex(x => x.id === idExist);
@@ -1899,19 +2249,22 @@
     };
 
     document.getElementById("btnExportar").onclick = () => {
-      const head = ["ID;Quadro;Fila;Complexidade;Titulo;Categoria;Lista;Etiquetas;Membros;Checklist;Fornecedor;Especificacoes;Responsavel;Prazo;Observacoes"];
+      const head = ["ID;Quadro;Fila;Complexidade;Titulo;Categoria;Lista;Etiquetas;Membros;Checklist;Fornecedor;Orcamentos_PDF;Pago;Valor_Pago;Data_Pagamento;Forma_Pagamento;NF_Recebida;NF_Numero;NF_Data;NF_PDFs;Especificacoes;Responsavel;Prazo;Observacoes"];
       const rows = [...cards].sort(ordenarFila).map(c => {
         const etqs = (c.etiquetas || []).map(id => getEtiqueta(id)?.nome).filter(Boolean).join(", ");
         const mems = (c.membros || []).map(id => getMembro(id)?.nome).filter(Boolean).join(", ");
         const chks = c.checklist || [];
         const chkTxt = chks.length ? `${chks.filter(i => i.ok).length}/${chks.length}` : "";
-        return [c.id, quadroNome(c.boardId), c.fila, c.complexidade, c.titulo, c.cat, statusNome(c.status, c.boardId), etqs, mems, chkTxt, c.fornecedor, c.spec, c.resp, c.prazo, c.obs]
+        const pg = c.pagamento || {};
+        const nf = c.notaFiscal || {};
+        const orcCnt = (c.orcamentos || []).length;
+        return [c.id, quadroNome(c.boardId), c.fila, c.complexidade, c.titulo, c.cat, statusNome(c.status, c.boardId), etqs, mems, chkTxt, c.fornecedor, orcCnt, pg.pago ? "Sim" : "Não", pg.valor || "", pg.data || "", pg.forma || "", nf.recebida ? "Sim" : "Não", nf.numero || "", nf.data || "", (nf.pdfs || []).length, c.spec, c.resp, c.prazo, c.obs]
           .map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(";");
       });
       const blob = new Blob(["\uFEFF" + head.concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "workspace-kanban-retiro-2027-v7.csv";
+      a.download = "workspace-kanban-retiro-2027-v9.csv";
       a.click();
     };
 
