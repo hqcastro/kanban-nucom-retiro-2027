@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kanban NUCOM v2 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Workspace &amp; Kanban NUCOM v5 — Retiro Espiritual 2027 (IBCT)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -20,8 +20,8 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--tx); }
-    header { background: var(--pr); color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    header { background: var(--pr); color: #fff; padding: 12px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    header h1 { margin: 0; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     header .sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
     .hdr-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .badge-sync { background: rgba(255,255,255,0.14); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
@@ -31,26 +31,50 @@
     .btn-primary:hover { background: #0f766e; }
     .btn-dark { background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.25); }
     .btn-dark:hover { background: rgba(255,255,255,0.25); }
-    .container { max-width: 1480px; margin: 0 auto; padding: 14px 16px; }
+
+    /* Barra da Área de Trabalho (Workspace + Quadros + Time) */
+    .ws-bar { background: #0f2542; color: #fff; padding: 9px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid rgba(255,255,255,0.12); }
+    .ws-boards { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .ws-title { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #94a3b8; font-weight: 700; margin-right: 4px; }
+    .board-tab { border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #e2e8f0; padding: 5px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .board-tab:hover { background: rgba(255,255,255,0.18); color: #fff; }
+    .board-tab.active { background: #fff; color: var(--pr); border-color: #fff; }
+    .board-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .board-tab-cnt { font-size: 11px; padding: 0 6px; border-radius: 999px; background: rgba(15,23,42,0.15); }
+    .board-tab:not(.active) .board-tab-cnt { background: rgba(255,255,255,0.15); }
+    .ws-team { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .avatar-stack { display: flex; align-items: center; }
+    .avatar { width: 26px; height: 26px; border-radius: 50%; color: #fff; font-size: 10.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #0f2542; margin-left: -6px; cursor: pointer; }
+    .avatar:first-child { margin-left: 0; }
+    .avatar-sm { width: 22px; height: 22px; font-size: 9.5px; border: 1.5px solid #fff; margin-left: -4px; }
+
+    .container { max-width: 1560px; margin: 0 auto; padding: 14px 16px; }
     .flow-bar { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 10px; padding: 9px 13px; font-size: 12.5px; margin-bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .stat-card { background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; padding: 10px 14px; }
     .stat-card .lbl { font-size: 11px; text-transform: uppercase; color: var(--mu); font-weight: 700; }
     .stat-card .val { font-size: 22px; font-weight: 800; color: var(--pr); margin-top: 2px; }
     .toolbar { background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
     .toolbar input, .toolbar select { padding: 7px 10px; border: 1px solid var(--bd); border-radius: 8px; font: inherit; }
-    .toolbar input[type="search"] { flex: 1; min-width: 210px; }
+    .toolbar input[type="search"] { flex: 1; min-width: 200px; }
     .pills { display: flex; flex-wrap: wrap; gap: 6px; }
     .pill { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--bd); background: #f8fafc; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--tx); }
     .pill.active { background: var(--pr); color: #fff; border-color: var(--pr); }
-    .board { display: grid; grid-template-columns: repeat(4, minmax(270px, 1fr)); gap: 12px; align-items: start; overflow-x: auto; padding-bottom: 12px; }
-    @media (max-width: 1080px) { .board { grid-template-columns: repeat(2, minmax(270px, 1fr)); } }
-    @media (max-width: 640px) { .board { grid-template-columns: 1fr; } }
-    .col { background: #e9eef5; border-radius: 12px; padding: 10px; min-height: 360px; }
+
+    /* Quadro estilo Trello */
+    .board { display: flex; gap: 12px; align-items: flex-start; overflow-x: auto; padding-bottom: 14px; min-height: 420px; }
+    .col { background: #e9eef5; border-radius: 12px; padding: 10px; width: 315px; min-width: 295px; flex-shrink: 0; display: flex; flex-direction: column; max-height: calc(100vh - 255px); }
     .col.drag-over { outline: 2px dashed var(--ac); background: #dff4f1; }
     .col-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; padding: 4px 4px 10px; font-weight: 700; font-size: 13.5px; color: var(--pr); }
     .col-sub { font-size: 11px; font-weight: 500; color: var(--mu); display: block; margin-top: 1px; }
-    .col-count { background: #fff; color: var(--pr); border-radius: 999px; padding: 2px 9px; font-size: 12px; flex-shrink: 0; }
+    .col-hdr-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .col-count { background: #fff; color: var(--pr); border-radius: 999px; padding: 2px 9px; font-size: 12px; }
+    .col-cards { overflow-y: auto; flex: 1; padding-right: 2px; }
+    .col-add-btn { margin-top: 8px; width: 100%; padding: 8px; border: 1px dashed #94a3b8; background: rgba(255,255,255,0.65); color: #334155; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: left; }
+    .col-add-btn:hover { background: #fff; border-color: var(--ac); color: var(--pr); }
+    .add-list-col { background: rgba(233,238,245,0.65); border: 2px dashed #cbd5e1; border-radius: 12px; padding: 12px; width: 270px; min-width: 260px; flex-shrink: 0; }
+    .add-list-col button { width: 100%; }
+
     .card { background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; padding: 11px; margin-bottom: 9px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); cursor: grab; }
     .card:active { cursor: grabbing; }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 6px; }
@@ -61,23 +85,37 @@
     .cat-impresso { background: #fef3c7; color: #92400e; }
     .cat-sinal { background: #dcfce7; color: #166534; }
     .cat-placa { background: #fce7f3; color: #9d174d; }
+    .cat-geral { background: #f1f5f9; color: #334155; }
     .fila-tag { font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
     .cpx { font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
     .cpx-Alta { background: #fee2e2; color: #991b1b; }
     .cpx-Media { background: #ffedd5; color: #9a3412; }
     .cpx-Baixa { background: #e0f2fe; color: #075985; }
+
+    .labels-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+    .lbl-chip { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #fff; display: inline-flex; align-items: center; gap: 4px; line-height: 1.3; }
+
     .card h3 { margin: 0 0 5px; font-size: 13.8px; color: #0f172a; }
     .spec { font-size: 11.8px; color: #334155; background: #f8fafc; border-left: 3px solid var(--ac); padding: 4px 7px; border-radius: 4px; margin-bottom: 6px; }
     .meta { font-size: 11.2px; color: var(--mu); display: flex; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 6px; }
+
+    .card-foot-tags { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 7px; flex-wrap: wrap; }
+    .chk-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; cursor: pointer; }
+    .chk-badge.done { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .chk-mini-bar { width: 44px; height: 5px; background: rgba(0,0,0,0.1); border-radius: 999px; overflow: hidden; }
+    .chk-mini-fill { height: 100%; background: var(--ac); border-radius: 999px; }
+    .chk-badge.done .chk-mini-fill { background: #16a34a; }
+
     .card-actions { display: flex; justify-content: space-between; align-items: center; gap: 4px; border-top: 1px solid #f1f5f9; padding-top: 7px; flex-wrap: wrap; }
     .btn-xs { padding: 3px 7px; font-size: 11px; border-radius: 6px; border: 1px solid var(--bd); background: #f8fafc; cursor: pointer; font-weight: 600; color: var(--tx); text-decoration: none; }
     .btn-xs:hover { background: #e2e8f0; }
     .btn-mail { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
     .btn-mail:hover { background: #dbeafe; }
-    .app-footer { margin: 16px auto 18px; max-width: 1480px; padding: 10px 14px; background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; font-size: 12px; color: var(--mu); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
+
+    .app-footer { margin: 16px auto 18px; max-width: 1560px; padding: 10px 14px; background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; font-size: 12px; color: var(--mu); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
     .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.75); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
     .modal-bg[hidden] { display: none; }
-    .modal { background: #fff; border-radius: 12px; max-width: 560px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .modal { background: #fff; border-radius: 12px; max-width: 640px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
     .modal h2 { margin: 0 0 12px; font-size: 17px; color: var(--pr); }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 3px; }
@@ -86,38 +124,81 @@
     .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
     .modal-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .alert-sql { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-size: 13px; }
+
+    .lbl-picker { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border: 1px solid var(--bd); border-radius: 8px; background: #f8fafc; }
+    .lbl-opt { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; border: 2px solid transparent; opacity: 0.58; color: #fff; transition: transform .1s, opacity .1s; }
+    .lbl-opt.selected { opacity: 1; border-color: #0f172a; transform: scale(1.03); }
+    .member-opt { padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1.5px solid var(--bd); background: #fff; color: var(--tx); display: inline-flex; align-items: center; gap: 6px; }
+    .member-opt.selected { border-color: var(--pr); background: #eff6ff; color: var(--pr); font-weight: 700; }
+
+    .chk-box { border: 1px solid var(--bd); border-radius: 8px; padding: 10px; background: #f8fafc; }
+    .chk-prog-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: #334155; }
+    .chk-prog-bar { flex: 1; height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .chk-prog-fill { height: 100%; background: var(--ac); transition: width .2s; }
+    .chk-prog-fill.done { background: #16a34a; }
+    .chk-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .chk-item { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--bd); border-radius: 7px; padding: 6px 8px; }
+    .chk-item input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--ac); flex-shrink: 0; }
+    .chk-item span { flex: 1; font-size: 13px; }
+    .chk-item.checked span { text-decoration: line-through; color: var(--mu); }
+    .chk-add-row { display: flex; gap: 6px; }
+    .chk-add-row input { flex: 1; }
+
+    .lbl-mgr-row { display: grid; grid-template-columns: 36px 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .lbl-mgr-row input[type="color"] { width: 36px; height: 34px; padding: 2px; border: 1px solid var(--bd); border-radius: 6px; cursor: pointer; }
+
+    .team-row { display: grid; grid-template-columns: 34px 1fr 1fr 1.2fr auto; gap: 6px; align-items: center; margin-bottom: 8px; padding: 6px; background: #f8fafc; border: 1px solid var(--bd); border-radius: 8px; }
+    .team-row input { padding: 6px 8px; border: 1px solid var(--bd); border-radius: 6px; font: inherit; font-size: 12.5px; width: 100%; }
+    .team-row input[type="color"] { width: 32px; height: 32px; padding: 1px; }
+    @media (max-width: 640px) { .team-row { grid-template-columns: 32px 1fr 1fr; } }
   </style>
 </head>
 <body>
   <div id="telaLogin" class="modal-bg">
-    <div class="modal" style="max-width:380px;">
-      <h2>Kanban NUCOM v2 — Retiro IBCT 2027</h2>
-      <p style="color:var(--mu);font-size:13px;margin-top:0;">Informe seu nome e o PIN da equipe (<strong>2027</strong>) para acessar e sincronizar as demandas em tempo real.</p>
+    <div class="modal" style="max-width:390px;">
+      <h2>Área de Trabalho — Retiro IBCT 2027</h2>
+      <p style="color:var(--mu);font-size:13px;margin-top:0;">Informe seu nome e o PIN da equipe (<strong>2027</strong>) para acessar os quadros, listas, etiquetas, checklists e equipe em tempo real.</p>
       <form id="formLogin">
         <div class="field"><label>Seu nome (NUCOM / Secretaria / Coord.)</label><input id="loginNome" placeholder="Ex.: Aldila (Secretaria) / NUCOM" required></div>
         <div class="field"><label>PIN da equipe</label><input id="loginPin" type="password" placeholder="PIN" required></div>
-        <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;">Entrar no Kanban</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;">Entrar na Área de Trabalho</button>
       </form>
     </div>
   </div>
 
   <header>
     <div>
-      <h1>Kanban Demandas NUCOM — Retiro Espiritual 2027 (IBCT)</h1>
+      <h1>
+        <span id="wsNomeHeader">Área de Trabalho — Retiro Espiritual 2027 (IBCT)</span>
+      </h1>
       <div class="sub">Tema: <strong>CRÊ SER</strong> (Efésios 4.15) · 06 a 09/02/2027 · Sítio Quinca Donna · <span id="opLabel"></span></div>
     </div>
     <div class="hdr-right">
       <span id="syncBadge" class="badge-sync">Conectando...</span>
-      <button id="btnNovo" class="btn btn-primary">+ Nova Demanda</button>
+      <button id="btnNovo" class="btn btn-primary">+ Novo Cartão</button>
+      <button id="btnEtiquetas" class="btn btn-dark">🏷 Etiquetas</button>
       <button id="btnExportar" class="btn btn-dark">Exportar CSV</button>
       <button id="btnReload" class="btn btn-dark">Atualizar</button>
     </div>
   </header>
 
+  <!-- Barra da Área de Trabalho: Múltiplos Quadros + Time (Equipe) -->
+  <div class="ws-bar">
+    <div class="ws-boards" id="wsBoardsBar"></div>
+    <div class="ws-team">
+      <div class="avatar-stack" id="wsTeamAvatars"></div>
+      <button id="btnEquipe" class="btn btn-dark" style="padding:5px 10px;font-size:12px;">👥 Time / Equipe</button>
+      <button id="btnEditarQuadro" class="btn btn-dark" style="padding:5px 10px;font-size:12px;" title="Configurar quadro atual">⚙ Quadro</button>
+    </div>
+  </div>
+
   <div class="container">
     <div class="flow-bar">
-      <div><strong>Fluxo oficial:</strong> Coordenação → E-mail da Secretaria (<code>ibcentral@gmail.com</code>) → NUCOM (por fila e complexidade) → Prévia p/ Secretaria c/c Coordenação → Fornecedor / Gráfica.</div>
-      <a class="btn-xs btn-mail" href="mailto:ibcentral@gmail.com?subject=%5BRetiro%202027%20%C2%B7%20NUCOM%5D%20Nova%20Solicita%C3%A7%C3%A3o">✉ E-mail Secretaria</a>
+      <div id="quadroSubBar"><strong>Fluxo oficial:</strong> Coordenação → E-mail da Secretaria (<code>ibcentral@gmail.com</code>) → NUCOM (por fila e complexidade) → Prévia p/ Secretaria c/c Coordenação → Fornecedor / Gráfica.</div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <button type="button" id="btnGmailEquipe" class="btn-xs btn-mail">✉ Gmail p/ Equipe do Quadro</button>
+        <a class="btn-xs" style="text-decoration:none;color:var(--tx);" href="mailto:ibcentral@gmail.com?subject=%5BRetiro%202027%5D%20Nova%20Solicita%C3%A7%C3%A3o" title="Abrir no aplicativo de e-mail padrão do aparelho">App padrão</a>
+      </div>
     </div>
 
     <div id="avisoTabela" class="alert-sql" hidden></div>
@@ -125,7 +206,9 @@
     <div class="stats" id="statsRow"></div>
 
     <div class="toolbar">
-      <input id="busca" type="search" placeholder="Buscar demanda, medida, fornecedor ou responsável...">
+      <input id="busca" type="search" placeholder="Buscar cartão, medida, fornecedor, etiqueta, membro ou checklist...">
+      <select id="filtroEtiqueta" title="Filtrar por etiqueta"></select>
+      <select id="filtroMembro" title="Filtrar por membro da equipe"></select>
       <select id="filtroCpx" title="Filtrar por complexidade">
         <option value="Todas">Complexidade: Todas</option>
         <option value="Alta">Complexidade: Alta</option>
@@ -139,17 +222,26 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Kanban NUCOM — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v2</strong> (01/12/2026 · <code>kanban-nucom-retiro-2027-v2</code>)</div>
-    <div>Sincronizado em tempo real via Supabase · Tabela isolada <code>nucom_kanban</code> · Interlocução: <code>ibcentral@gmail.com</code></div>
+    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v5</strong> (01/12/2026 · <code>kanban-nucom-retiro-2027-v5</code>)</div>
+    <div>Múltiplos Quadros · Time com E-mails · Listas, Etiquetas &amp; Checklists · Supabase <code>nucom_kanban</code></div>
   </footer>
 
+  <!-- Modal Cartão -->
   <div id="modalCard" class="modal-bg" hidden>
     <div class="modal">
-      <h2 id="modalTitle">Nova Demanda NUCOM</h2>
+      <h2 id="modalTitle">Novo Cartão</h2>
       <form id="formCard">
         <input type="hidden" id="cId">
-        <div class="field"><label>Título da demanda</label><input id="cTitulo" required></div>
-        <div class="row2">
+        <div class="field"><label>Título do cartão / demanda</label><input id="cTitulo" required></div>
+        <div class="row3">
+          <div class="field">
+            <label>Quadro (Área de Trabalho)</label>
+            <select id="cBoard"></select>
+          </div>
+          <div class="field">
+            <label>Lista (Coluna)</label>
+            <select id="cStatus"></select>
+          </div>
           <div class="field">
             <label>Categoria</label>
             <select id="cCat">
@@ -158,18 +250,42 @@
               <option value="Impressos & Kits">Impressos &amp; Kits</option>
               <option value="Sinalização & Check-in">Sinalização &amp; Check-in</option>
               <option value="Placas & Atividades">Placas &amp; Atividades</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Etapa do Fluxo (Coluna)</label>
-            <select id="cStatus">
-              <option value="a_fazer">1. Solicitação (Coord. → ibcentral@gmail.com)</option>
-              <option value="em_producao">2. Em Produção (NUCOM)</option>
-              <option value="em_revisao">3. Prévia / Aprovação (Sec. c/c Coord.)</option>
-              <option value="aprovado">4. Aprovado → Fornecedor</option>
+              <option value="Geral / Outros">Geral / Outros</option>
             </select>
           </div>
         </div>
+
+        <div class="field">
+          <label style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Membros / Time atribuídos (recebem em cópia no Gmail)</span>
+            <button type="button" class="btn-xs" onclick="abrirModalEquipe()">👥 Gerenciar Time</button>
+          </label>
+          <div id="cMembrosPicker" class="lbl-picker"></div>
+        </div>
+
+        <div class="field">
+          <label style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Etiquetas (cores e nomes personalizáveis)</span>
+            <button type="button" class="btn-xs" onclick="abrirModalEtiquetas()">⚙ Gerenciar etiquetas</button>
+          </label>
+          <div id="cEtiquetasPicker" class="lbl-picker"></div>
+        </div>
+
+        <div class="field">
+          <label>Checklist da Demanda (marque conforme for concluindo)</label>
+          <div class="chk-box">
+            <div class="chk-prog-wrap">
+              <span id="chkProgText">0/0 concluído</span>
+              <div class="chk-prog-bar"><div id="chkProgFill" class="chk-prog-fill" style="width:0%"></div></div>
+            </div>
+            <div id="chkList" class="chk-list"></div>
+            <div class="chk-add-row">
+              <input id="chkNovoInput" type="text" placeholder="Ex.: Enviar prévia p/ Secretaria, Ajustar medidas...">
+              <button type="button" id="btnAddChk" class="btn">+ Item</button>
+            </div>
+          </div>
+        </div>
+
         <div class="row3">
           <div class="field">
             <label>Ordem na Fila (#)</label>
@@ -188,17 +304,100 @@
             <input id="cForn" placeholder="Ex.: Mais Gráfica / Malharia">
           </div>
         </div>
-        <div class="field"><label>Medidas / Material / Especificação técnica</label><input id="cSpec" placeholder="Ex.: 4,00m x 2,00m · Lona ou sublimação"></div>
         <div class="row2">
-          <div class="field"><label>Responsável</label><input id="cResp" placeholder="Ex.: NUCOM / Secretaria"></div>
+          <div class="field"><label>Responsável (texto livre)</label><input id="cResp" placeholder="Ex.: NUCOM / Secretaria"></div>
           <div class="field"><label>Prazo / Referência</label><input id="cPrazo" placeholder="Ex.: 15/01/2027 · Ref. 2026"></div>
         </div>
-        <div class="field"><label>Observações / Referência Drive / E-mail</label><textarea id="cObs" rows="3" placeholder="Detalhes de entrega, link do arquivo ou aprovação..."></textarea></div>
+        <div class="field"><label>Medidas / Material / Especificação técnica</label><input id="cSpec" placeholder="Ex.: 4,00m x 2,00m · Lona ou sublimação"></div>
+        <div class="field"><label>Observações / Referência Drive / E-mail</label><textarea id="cObs" rows="2" placeholder="Detalhes de entrega, link do arquivo ou aprovação..."></textarea></div>
         <div class="modal-btns">
           <button type="button" id="btnExcluir" class="btn" style="color:var(--red);margin-right:auto;" hidden>Excluir</button>
           <button type="button" id="btnCopiarMail" class="btn">📋 Copiar p/ E-mail</button>
           <button type="button" id="btnCancelar" class="btn">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Salvar</button>
+          <button type="submit" class="btn btn-primary">Salvar Cartão</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Gerenciar Etiquetas -->
+  <div id="modalEtiquetas" class="modal-bg" hidden>
+    <div class="modal" style="max-width:480px;">
+      <h2>Gerenciar Etiquetas da Área de Trabalho</h2>
+      <p style="font-size:12.5px;color:var(--mu);margin-top:0;">Personalize o nome e a cor de cada etiqueta. Disponíveis em todos os quadros.</p>
+      <div id="lblMgrList"></div>
+      <div style="border-top:1px solid var(--bd);padding-top:10px;margin-top:10px;">
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">Nova etiqueta</label>
+        <div class="lbl-mgr-row">
+          <input id="novaLblCor" type="color" value="#0d9488">
+          <input id="novaLblNome" type="text" placeholder="Nome da etiqueta (ex.: Urgente, Aguardando Foto)">
+          <button type="button" id="btnAddLbl" class="btn btn-primary">+ Criar</button>
+        </div>
+      </div>
+      <div class="modal-btns">
+        <button type="button" id="btnFecharLbl" class="btn">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Time / Equipe da Área de Trabalho -->
+  <div id="modalEquipe" class="modal-bg" hidden>
+    <div class="modal" style="max-width:720px;">
+      <h2>Time / Equipe da Área de Trabalho</h2>
+      <p style="font-size:12.5px;color:var(--mu);margin-top:0;">Cadastre os colaboradores com seus e-mails para atribuir cartões, filtrar demandas e enviar notificações via Gmail.</p>
+      <div id="teamMgrList"></div>
+      <div style="border-top:1px solid var(--bd);padding-top:10px;margin-top:10px;">
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">Adicionar colaborador ao Time</label>
+        <div class="team-row">
+          <input id="novoMemCor" type="color" value="#2563eb" title="Cor do avatar">
+          <input id="novoMemNome" type="text" placeholder="Nome (ex.: Aldila)">
+          <input id="novoMemPapel" type="text" placeholder="Função (ex.: Secretaria)">
+          <input id="novoMemEmail" type="email" placeholder="email@exemplo.com">
+          <button type="button" id="btnAddMem" class="btn btn-primary">+ Adicionar</button>
+        </div>
+      </div>
+      <div class="modal-btns">
+        <button type="button" id="btnFecharEquipe" class="btn">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Quadro (Criar / Editar Quadro na Área de Trabalho) -->
+  <div id="modalQuadro" class="modal-bg" hidden>
+    <div class="modal" style="max-width:520px;">
+      <h2 id="modalQuadroTitle">Novo Quadro na Área de Trabalho</h2>
+      <form id="formQuadro">
+        <input type="hidden" id="qId">
+        <div class="row2">
+          <div class="field"><label>Nome do Quadro</label><input id="qNome" placeholder="Ex.: Logística &amp; Estrutura" required></div>
+          <div class="field"><label>Cor de destaque</label><input id="qCor" type="color" value="#0d9488" style="height:38px;padding:3px;"></div>
+        </div>
+        <div class="field"><label>Descrição / Fluxo do Quadro</label><input id="qSub" placeholder="Ex.: Transporte, alimentação, energia e manutenção no sítio"></div>
+        <div class="field">
+          <label>Membros vinculados a este Quadro</label>
+          <div id="qMembrosPicker" class="lbl-picker"></div>
+        </div>
+        <div class="modal-btns">
+          <button type="button" id="btnExcluirQuadro" class="btn" style="color:var(--red);margin-right:auto;" hidden>Excluir Quadro</button>
+          <button type="button" id="btnCancelarQuadro" class="btn">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Quadro</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Lista (Criar / Editar Lista dentro do Quadro) -->
+  <div id="modalLista" class="modal-bg" hidden>
+    <div class="modal" style="max-width:420px;">
+      <h2 id="modalListaTitle">Nova Lista no Quadro</h2>
+      <form id="formLista">
+        <input type="hidden" id="lId">
+        <div class="field"><label>Nome da Lista</label><input id="lNome" placeholder="Ex.: 5. Pós-Retiro / Gráfica" required></div>
+        <div class="field"><label>Subtítulo / Descrição curta</label><input id="lSub" placeholder="Ex.: Prestação de contas e arquivos finais"></div>
+        <div class="modal-btns">
+          <button type="button" id="btnExcluirLista" class="btn" style="color:var(--red);margin-right:auto;" hidden>Excluir Lista</button>
+          <button type="button" id="btnCancelarLista" class="btn">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Lista</button>
         </div>
       </form>
     </div>
@@ -212,72 +411,191 @@
       emailSecretaria: "ibcentral@gmail.com"
     };
 
-    const COLUNAS = [
+    const CONFIG_ROW_ID = "__BOARD_CONFIG__";
+
+    const DEFAULT_EQUIPE = [
+      { id: "m_sec", nome: "Secretaria IBCT (Aldila)", papel: "Interlocutora / Check-in", email: "ibcentral@gmail.com", cor: "#1e3a5f" },
+      { id: "m_coord", nome: "Coordenação (Mauro & Deuzinha)", papel: "Coordenação Geral", email: "hqcastro@gmail.com", cor: "#0d9488" },
+      { id: "m_nucom", nome: "Equipe NUCOM", papel: "Comunicação & Artes", email: "", cor: "#7c3aed" },
+      { id: "m_cross", nome: "Ministério CROSS (Pr. David & Kamila)", papel: "Infantil (0–11)", email: "", cor: "#d97706" },
+      { id: "m_liga", nome: "Ministério LIGA (Pr. Guilherme Heinke)", papel: "Adolescentes (12–17)", email: "", cor: "#2563eb" },
+      { id: "m_esp", nome: "Esportes (Vítor / Alisson / Ana)", papel: "Gincanas & Jogos", email: "", cor: "#16a34a" },
+      { id: "m_transp", nome: "Transporte (MM Alfredo Gama)", papel: "Caravana & Kombi", email: "", cor: "#db2777" }
+    ];
+
+    const DEFAULT_COLUNAS_NUCOM = [
       { id: "a_fazer", nome: "1. Solicitação", sub: "Coord. → ibcentral@gmail.com → NUCOM" },
       { id: "em_producao", nome: "2. Em Produção", sub: "NUCOM (por fila e complexidade)" },
       { id: "em_revisao", nome: "3. Prévia / Aprovação", sub: "Secretaria c/c Coordenação" },
       { id: "aprovado", nome: "4. Aprovado → Fornecedor", sub: "Liberado p/ Gráfica / Malharia" }
     ];
 
-    const CATEGORIAS = ["Todas", "Redes Sociais", "Banners & Sublimação", "Impressos & Kits", "Sinalização & Check-in", "Placas & Atividades"];
+    const DEFAULT_COLUNAS_GERAL = [
+      { id: "g_fazer", nome: "1. A Fazer", sub: "Demandas planejadas" },
+      { id: "g_andamento", nome: "2. Em Andamento", sub: "Em execução pela equipe" },
+      { id: "g_revisao", nome: "3. Conferência", sub: "Validação Coordenação / Secretaria" },
+      { id: "g_concluido", nome: "4. Concluído", sub: "Pronto para o Retiro" }
+    ];
+
+    const DEFAULT_QUADROS = [
+      {
+        id: "q_nucom",
+        nome: "Demandas NUCOM",
+        sub: "Fluxo oficial: Coordenação → Secretaria (ibcentral@gmail.com) → NUCOM → Prévia c/c Coord. → Fornecedor",
+        cor: "#7c3aed",
+        membros: ["m_sec", "m_coord", "m_nucom"],
+        colunas: DEFAULT_COLUNAS_NUCOM.map(c => ({ ...c }))
+      },
+      {
+        id: "q_secretaria",
+        nome: "Secretaria & Check-in",
+        sub: "Inscrições, procurações LIGA (Pr. Guilherme), pulseiras QR Code, mesas alfabéticas e lista final do sítio",
+        cor: "#1e3a5f",
+        membros: ["m_sec", "m_coord", "m_cross", "m_liga"],
+        colunas: DEFAULT_COLUNAS_GERAL.map(c => ({ ...c }))
+      },
+      {
+        id: "q_logistica",
+        nome: "Logística & Estrutura",
+        sub: "Caravana EPTG (07h15), Kombi, frete, cantina, restrições alimentares e energia elétrica no sítio",
+        cor: "#0d9488",
+        membros: ["m_coord", "m_transp", "m_sec"],
+        colunas: DEFAULT_COLUNAS_GERAL.map(c => ({ ...c }))
+      },
+      {
+        id: "q_esportes",
+        nome: "Esportes & Lazer",
+        sub: "Cronograma esportivo, torneio de dominó, salão de jogos, gincanas e infláveis (14h–18h)",
+        cor: "#16a34a",
+        membros: ["m_esp", "m_cross", "m_coord"],
+        colunas: DEFAULT_COLUNAS_GERAL.map(c => ({ ...c }))
+      }
+    ];
+
+    const DEFAULT_ETIQUETAS = [
+      { id: "e_urgente", nome: "Urgente", cor: "#dc2626" },
+      { id: "e_briefing", nome: "Aguardando Briefing", cor: "#d97706" },
+      { id: "e_aprov_coord", nome: "Aprovado Coord.", cor: "#16a34a" },
+      { id: "e_grafica", nome: "Enviar p/ Gráfica", cor: "#2563eb" },
+      { id: "e_identidade", nome: "Identidade CRÊ SER", cor: "#7c3aed" },
+      { id: "e_digital", nome: "Digital / Redes", cor: "#0d9488" },
+      { id: "e_revisar", nome: "Revisar Texto/Medidas", cor: "#db2777" }
+    ];
+
+    const CATEGORIAS = ["Todas", "Redes Sociais", "Banners & Sublimação", "Impressos & Kits", "Sinalização & Check-in", "Placas & Atividades", "Geral / Outros"];
     const CPX_PESO = { "Alta": 1, "Média": 2, "Baixa": 3 };
 
     const SEED_CARDS = [
-      { id: "N01", fila: 1, complexidade: "Alta", fornecedor: "Malharia Extravagante (Bruno)", titulo: "Arte das Camisetas", cat: "Impressos & Kits", status: "a_fazer", spec: "Tema CRÊ SER · Estampa frente/costas (tamanhos P ao GG + infantil)", resp: "NUCOM", prazo: "Prioridade 1", obs: "Ref. 2026: RETIRO26-CAMISETA.pdf / CAMISETA-01..03.png" },
-      { id: "N02", fila: 2, complexidade: "Alta", fornecedor: "Fornecedor Sacochila", titulo: "Arte Mochila / Sacochila Algodão Cru", cat: "Impressos & Kits", status: "a_fazer", spec: "25cm × 30cm · Algodão cru (Kit participante)", resp: "NUCOM", prazo: "Prioridade 1", obs: "Ref. 2026: RETIRO26-SACOCHILA-25CMX30CM.pdf" },
-      { id: "N21", fila: 3, complexidade: "Média", fornecedor: "Sistema Retiro → Gráfica Pulseiras", titulo: "Identidade Visual / Arte-base das Pulseiras (para o Sistema)", cat: "Impressos & Kits", status: "a_fazer", spec: "Arte limpa (sem QR Code) com identidade CRÊ SER para o sistema gerar o layout personalizado e os lotes da gráfica", resp: "NUCOM / Sistema", prazo: "Prioridade 1", obs: "O sistema já recebe a arte-base e exporta os lotes com QR Code p/ a gráfica" },
-      { id: "N07", fila: 4, complexidade: "Alta", fornecedor: "Mais Gráfica", titulo: "Banner / Backdrop Central do Palco", cat: "Banners & Sublimação", status: "a_fazer", spec: "4,00m × 2,00m · Definir Lona fosca ou Tecido Sublimado (ilhos/bainha)", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-BACKDROPCENTRAL-4MX2M.pdf" },
-      { id: "N10", fila: 5, complexidade: "Alta", fornecedor: "Gráfica Sublimação", titulo: "Sublimação para Arco (Painel Circular) + Cilindros", cat: "Banners & Sublimação", status: "a_fazer", spec: "Arco circular 2,00m (com marca de corte) + Cilindros 122×48cm e 141×48cm", resp: "NUCOM / Decoração", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-PAINELCIRCULAR-SUBLIMAÇÃO-2M-MARCADECORTE.pdf" },
-      { id: "N08", fila: 6, complexidade: "Média", fornecedor: "Mais Gráfica", titulo: "Banner Boas-Vindas", cat: "Banners & Sublimação", status: "a_fazer", spec: "1,60m × 1,00m · Lona com ilhos/bastão (entrada do sítio)", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-BANNER-BEMVINDO-1,60MX1,00M.pdf" },
-      { id: "N09", fila: 7, complexidade: "Média", fornecedor: "Mais Gráfica", titulo: "Banners Auxiliares (1,50m×1,00m e 80cm×120cm)", cat: "Banners & Sublimação", status: "a_fazer", spec: "1,50m × 1,00m e 80cm × 120cm · Lona", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-BANNER-1,50MX1,00M.pdf e 80CMX120CM.pdf" },
-      { id: "N13", fila: 8, complexidade: "Média", fornecedor: "Gráfica Artefina", titulo: "Placa de Agradecimento (Preletores)", cat: "Impressos & Kits", status: "a_fazer", spec: "Gabarito conforme modelo da gráfica · Pr. Fernando Lemos e Adriana Cardoso", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-PLACAAGRADECIMENTO.pdf" },
-      { id: "N14", fila: 9, complexidade: "Alta", fornecedor: "Gráfica / Digital (QR)", titulo: "Programa-Folheto (Folder A4 dobrado)", cat: "Impressos & Kits", status: "em_revisao", spec: "A4 paisagem dobrado em 3 partes (6 painéis frente/verso)", resp: "Coordenação / NUCOM", prazo: "Aguardando plenárias", obs: "Proposta pronta no Studio e no Drive; falta inserir títulos das plenárias" },
-      { id: "N11", fila: 10, complexidade: "Baixa", fornecedor: "Digital (WhatsApp / Site)", titulo: "Recomendações Gerais (com CROSS & LIGA)", cat: "Impressos & Kits", status: "em_revisao", spec: "PDF A4 (2 páginas) · 3 mesas Check-in, bagagens, CROSS e procurações LIGA ao Pr. Guilherme", resp: "Coordenação / NUCOM", prazo: "Proposta v3", obs: "Arquivo pronto no Studio: recomendacoes_gerais_retiro_2027-v3.pdf" },
-      { id: "N12", fila: 11, complexidade: "Média", fornecedor: "Digital (WhatsApp / Mural)", titulo: "Infográfico Guia Visual 2027 — CRÊ SER", cat: "Impressos & Kits", status: "em_revisao", spec: "Painel visual digital para WhatsApp e murais", resp: "Coordenação / NUCOM", prazo: "Gerado", obs: "Disponível no Studio: Guia Visual do Retiro Espiritual 2027 — CRÊ SER" },
-      { id: "N04", fila: 12, complexidade: "Média", fornecedor: "Redes Sociais IBCT", titulo: "Post Preletores (Pr. Fernando Lemos & Adriana Cardoso)", cat: "Redes Sociais", status: "a_fazer", spec: "Arte estática 1080×1350px com fotos e minibiografia", resp: "NUCOM", prazo: "Divulgação", obs: "Ref. 2026: RETIRO26-POST-PRELETORES.png" },
-      { id: "N03", fila: 13, complexidade: "Baixa", fornecedor: "Redes Sociais IBCT", titulo: "Post Playlist Oficial (Spotify/Redes)", cat: "Redes Sociais", status: "a_fazer", spec: "Card quadrado/feed 1080×1350px + link da playlist", resp: "NUCOM", prazo: "Divulgação", obs: "Músicas do Retiro Espiritual 2027" },
-      { id: "N05", fila: 14, complexidade: "Baixa", fornecedor: "WhatsApp / Instagram", titulo: "Posts WhatsApp / Estáticas (Inscrições & Lembretes)", cat: "Redes Sociais", status: "a_fazer", spec: "Formatos feed/status com QR Code e link #inscricao", resp: "NUCOM", prazo: "Divulgação", obs: "Ref. 2026: RETIRO26-ESTÁTICA02..05.png" },
-      { id: "N06", fila: 15, complexidade: "Alta", fornecedor: "Instagram Reels / YouTube", titulo: "Reels (Chamadas, Contagem Regressiva & Bastidores)", cat: "Redes Sociais", status: "a_fazer", spec: "Vídeo vertical 9:16 (1080×1920px)", resp: "NUCOM", prazo: "Divulgação", obs: "Inscrições abertas, convite pastoral e orientações" },
-      { id: "N20", fila: 16, complexidade: "Média", fornecedor: "Gráfica (Impressão A3)", titulo: "Placas Check-in — Mesas Alfabéticas, CROSS, LIGA e Camisetas", cat: "Sinalização & Check-in", status: "a_fazer", spec: "A3 · Mesas A–H, I–N, O–Z (Credenciamento Geral + KIT), CROSS (0–11), Camisetas e LIGA (Procurações)", resp: "NUCOM / Check-in", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-A3-CHECKIN.pdf (atualizar p/ 3 mesas alfabéticas 2027)" },
-      { id: "N18", fila: 17, complexidade: "Média", fornecedor: "Gráfica (Impressão A3)", titulo: "Placas de Sinalização — Banheiros, Refeitório, Auditório e Cantina", cat: "Sinalização & Check-in", status: "a_fazer", spec: "A3 · Banheiro Masc/Fem/Geral, Refeitório, Auditório, Cantina, Dormitórios, Piscina, Saúde", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-A3-SINALIZAÇÃO.pdf" },
-      { id: "N19", fila: 18, complexidade: "Baixa", fornecedor: "Gráfica (Impressão A3)", titulo: "Placas de Sinalização — Coleta Seletiva & Refeitório", cat: "Sinalização & Check-in", status: "a_fazer", spec: "A3 · Lixo Seco, Lixo Orgânico, Talheres, Pratos, Xícaras e Copos", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-A3-SINALIZAÇÃO-NOVOS.pdf" },
-      { id: "N16", fila: 19, complexidade: "Média", fornecedor: "Gráfica (Impressão A3)", titulo: "Placa Programação das Atividades Gerais", cat: "Placas & Atividades", status: "a_fazer", spec: "A3 / Banner · Grade de horários diários para fixar no refeitório e auditório", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. horários do Programa-Folheto 2027" },
-      { id: "N17", fila: 20, complexidade: "Baixa", fornecedor: "Gráfica (Impressão A3)", titulo: "Placa Competições Esportivas, Gincanas & Jogos", cat: "Placas & Atividades", status: "a_fazer", spec: "A3 · Cronograma de futebol, vôlei, dominó e salão de jogos", resp: "NUCOM / Esportes", prazo: "Gráfica", obs: "Alinhar horários com equipe de Esportes (Vítor / Alisson / Wellington / Ana)" },
-      { id: "N22", fila: 21, complexidade: "Baixa", fornecedor: "Gráfica (Impressos Kit)", titulo: "Bloco de Notas (10×15cm) + Adesivo Bem-Vindo (5cm)", cat: "Impressos & Kits", status: "a_fazer", spec: "Bloco 10×15cm e Adesivo Bem-Vindo 5cm para compor o kit do participante", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-BLOCODENOTAS-10CMX15CM.pdf e ADESIVOBEMVINDO-5CM.pdf" },
-      { id: "N15", fila: 22, complexidade: "Baixa", fornecedor: "Impressão IBCT (A4)", titulo: "Placa A4 QR Code da Programação Geral", cat: "Placas & Atividades", status: "aprovado", spec: "A4 vertical · QR Code apontando para o PDF do Programa no Drive", resp: "Coordenação", prazo: "Pronto", obs: "Arquivo pronto no Studio: placa_qrcode_programa_retiro_2027.pdf" }
+      { id: "N01", boardId: "q_nucom", fila: 1, complexidade: "Alta", fornecedor: "Malharia Extravagante (Bruno)", titulo: "Arte das Camisetas", cat: "Impressos & Kits", status: "a_fazer", spec: "Tema CRÊ SER · Estampa frente/costas (tamanhos P ao GG + infantil)", resp: "NUCOM", prazo: "Prioridade 1", obs: "Ref. 2026: RETIRO26-CAMISETA.pdf / CAMISETA-01..03.png", etiquetas: ["e_urgente", "e_identidade"], membros: ["m_nucom", "m_sec"], checklist: [{ t: "Definir arte frente e costas", ok: false }, { t: "Enviar prévia p/ Secretaria c/c Coord.", ok: false }, { t: "Fechar arquivo p/ Malharia", ok: false }] },
+      { id: "N02", boardId: "q_nucom", fila: 2, complexidade: "Alta", fornecedor: "Fornecedor Sacochila", titulo: "Arte Mochila / Sacochila Algodão Cru", cat: "Impressos & Kits", status: "a_fazer", spec: "25cm × 30cm · Algodão cru (Kit participante)", resp: "NUCOM", prazo: "Prioridade 1", obs: "Ref. 2026: RETIRO26-SACOCHILA-25CMX30CM.pdf", etiquetas: ["e_identidade"], membros: ["m_nucom"], checklist: [{ t: "Adaptar arte 25x30cm", ok: false }, { t: "Aprovar com Secretaria/Coord.", ok: false }] },
+      { id: "N21", boardId: "q_nucom", fila: 3, complexidade: "Média", fornecedor: "Sistema Retiro → Gráfica Pulseiras", titulo: "Identidade Visual / Arte-base das Pulseiras (para o Sistema)", cat: "Impressos & Kits", status: "a_fazer", spec: "Arte limpa (sem QR Code) com identidade CRÊ SER para o sistema gerar o layout personalizado e os lotes da gráfica", resp: "NUCOM / Sistema", prazo: "Prioridade 1", obs: "O sistema já recebe a arte-base e exporta os lotes com QR Code p/ a gráfica", etiquetas: ["e_urgente", "e_identidade"], membros: ["m_nucom", "m_coord"], checklist: [{ t: "Criar faixa-base sem QR Code", ok: false }, { t: "Testar encaixe no Sistema", ok: false }] },
+      { id: "N07", boardId: "q_nucom", fila: 4, complexidade: "Alta", fornecedor: "Mais Gráfica", titulo: "Banner / Backdrop Central do Palco", cat: "Banners & Sublimação", status: "a_fazer", spec: "4,00m × 2,00m · Definir Lona fosca ou Tecido Sublimado (ilhos/bainha)", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-BACKDROPCENTRAL-4MX2M.pdf", etiquetas: ["e_identidade", "e_grafica"], membros: ["m_nucom"], checklist: [{ t: "Confirmar lona ou sublimação", ok: false }, { t: "Fechar arte 4,00x2,00m em alta", ok: false }] },
+      { id: "N10", boardId: "q_nucom", fila: 5, complexidade: "Alta", fornecedor: "Gráfica Sublimação", titulo: "Sublimação para Arco (Painel Circular) + Cilindros", cat: "Banners & Sublimação", status: "a_fazer", spec: "Arco circular 2,00m (com marca de corte) + Cilindros 122×48cm e 141×48cm", resp: "NUCOM / Decoração", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-PAINELCIRCULAR-SUBLIMAÇÃO-2M-MARCADECORTE.pdf", etiquetas: ["e_identidade", "e_grafica"], membros: ["m_nucom"], checklist: [] },
+      { id: "N08", boardId: "q_nucom", fila: 6, complexidade: "Média", fornecedor: "Mais Gráfica", titulo: "Banner Boas-Vindas", cat: "Banners & Sublimação", status: "a_fazer", spec: "1,60m × 1,00m · Lona com ilhos/bastão (entrada do sítio)", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-BANNER-BEMVINDO-1,60MX1,00M.pdf", etiquetas: ["e_grafica"], membros: ["m_nucom"], checklist: [] },
+      { id: "N09", boardId: "q_nucom", fila: 7, complexidade: "Média", fornecedor: "Mais Gráfica", titulo: "Banners Auxiliares (1,50m×1,00m e 80cm×120cm)", cat: "Banners & Sublimação", status: "a_fazer", spec: "1,50m × 1,00m e 80cm × 120cm · Lona", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-BANNER-1,50MX1,00M.pdf e 80CMX120CM.pdf", etiquetas: ["e_grafica"], membros: ["m_nucom"], checklist: [] },
+      { id: "N13", boardId: "q_nucom", fila: 8, complexidade: "Média", fornecedor: "Gráfica Artefina", titulo: "Placa de Agradecimento (Preletores)", cat: "Impressos & Kits", status: "a_fazer", spec: "Gabarito conforme modelo da gráfica · Pr. Fernando Lemos e Adriana Cardoso", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-PLACAAGRADECIMENTO.pdf", etiquetas: ["e_grafica"], membros: ["m_nucom"], checklist: [{ t: "Solicitar gabarito à Gráfica Artefina", ok: false }, { t: "Conferir nomes dos preletores", ok: false }] },
+      { id: "N14", boardId: "q_nucom", fila: 9, complexidade: "Alta", fornecedor: "Gráfica / Digital (QR)", titulo: "Programa-Folheto (Folder A4 dobrado)", cat: "Impressos & Kits", status: "em_revisao", spec: "A4 paisagem dobrado em 3 partes (6 painéis frente/verso)", resp: "Coordenação / NUCOM", prazo: "Aguardando plenárias", obs: "Proposta pronta no Studio e no Drive; falta inserir títulos das plenárias", etiquetas: ["e_briefing", "e_revisar"], membros: ["m_coord", "m_sec", "m_nucom"], checklist: [{ t: "Proposta estrutural 2027 gerada", ok: true }, { t: "Inserir títulos das plenárias (Pr. Fernando e Adriana)", ok: false }, { t: "Subir nova versão no mesmo link do Drive", ok: false }] },
+      { id: "N11", boardId: "q_nucom", fila: 10, complexidade: "Baixa", fornecedor: "Digital (WhatsApp / Site)", titulo: "Recomendações Gerais (com CROSS & LIGA)", cat: "Impressos & Kits", status: "em_revisao", spec: "PDF A4 (2 páginas) · 3 mesas Check-in, bagagens, CROSS e procurações LIGA ao Pr. Guilherme", resp: "Coordenação / NUCOM", prazo: "Proposta v3", obs: "Arquivo pronto no Studio: recomendacoes_gerais_retiro_2027-v3.pdf", etiquetas: ["e_digital", "e_aprov_coord"], membros: ["m_coord", "m_sec"], checklist: [{ t: "Incluir entrega de procuração ao Pr. Guilherme", ok: true }, { t: "Unificar quadro CROSS (salinhas e infláveis)", ok: true }, { t: "Aprovação final Secretaria/NUCOM", ok: false }] },
+      { id: "N12", boardId: "q_nucom", fila: 11, complexidade: "Média", fornecedor: "Digital (WhatsApp / Mural)", titulo: "Infográfico Guia Visual 2027 — CRÊ SER", cat: "Impressos & Kits", status: "em_revisao", spec: "Painel visual digital para WhatsApp e murais", resp: "Coordenação / NUCOM", prazo: "Gerado", obs: "Disponível no Studio: Guia Visual do Retiro Espiritual 2027 — CRÊ SER", etiquetas: ["e_digital"], membros: ["m_coord", "m_nucom"], checklist: [] },
+      { id: "N04", boardId: "q_nucom", fila: 12, complexidade: "Média", fornecedor: "Redes Sociais IBCT", titulo: "Post Preletores (Pr. Fernando Lemos & Adriana Cardoso)", cat: "Redes Sociais", status: "a_fazer", spec: "Arte estática 1080×1350px com fotos e minibiografia", resp: "NUCOM", prazo: "Divulgação", obs: "Ref. 2026: RETIRO26-POST-PRELETORES.png", etiquetas: ["e_digital", "e_briefing"], membros: ["m_nucom"], checklist: [{ t: "Receber fotos e minibiografia", ok: false }, { t: "Produzir card 1080x1350px", ok: false }] },
+      { id: "N03", boardId: "q_nucom", fila: 13, complexidade: "Baixa", fornecedor: "Redes Sociais IBCT", titulo: "Post Playlist Oficial (Spotify/Redes)", cat: "Redes Sociais", status: "a_fazer", spec: "Card quadrado/feed 1080×1350px + link da playlist", resp: "NUCOM", prazo: "Divulgação", obs: "Músicas do Retiro Espiritual 2027", etiquetas: ["e_digital"], membros: ["m_nucom"], checklist: [] },
+      { id: "N05", boardId: "q_nucom", fila: 14, complexidade: "Baixa", fornecedor: "WhatsApp / Instagram", titulo: "Posts WhatsApp / Estáticas (Inscrições & Lembretes)", cat: "Redes Sociais", status: "a_fazer", spec: "Formatos feed/status com QR Code e link #inscricao", resp: "NUCOM", prazo: "Divulgação", obs: "Ref. 2026: RETIRO26-ESTÁTICA02..05.png", etiquetas: ["e_digital"], membros: ["m_nucom"], checklist: [] },
+      { id: "N06", boardId: "q_nucom", fila: 15, complexidade: "Alta", fornecedor: "Instagram Reels / YouTube", titulo: "Reels (Chamadas, Contagem Regressiva & Bastidores)", cat: "Redes Sociais", status: "a_fazer", spec: "Vídeo vertical 9:16 (1080×1920px)", resp: "NUCOM", prazo: "Divulgação", obs: "Inscrições abertas, convite pastoral e orientações", etiquetas: ["e_digital"], membros: ["m_nucom"], checklist: [] },
+      { id: "N20", boardId: "q_nucom", fila: 16, complexidade: "Média", fornecedor: "Gráfica (Impressão A3)", titulo: "Placas Check-in — Mesas Alfabéticas, CROSS, LIGA e Camisetas", cat: "Sinalização & Check-in", status: "a_fazer", spec: "A3 · Mesas A–H, I–N, O–Z (Credenciamento Geral + KIT), CROSS (0–11), Camisetas e LIGA (Procurações)", resp: "NUCOM / Check-in", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-A3-CHECKIN.pdf (atualizar p/ 3 mesas alfabéticas 2027)", etiquetas: ["e_grafica", "e_revisar"], membros: ["m_nucom", "m_sec"], checklist: [{ t: "Placa Mesa A–H", ok: false }, { t: "Placa Mesa I–N", ok: false }, { t: "Placa Mesa O–Z", ok: false }, { t: "Placas CROSS, Camisetas e LIGA", ok: false }] },
+      { id: "N18", boardId: "q_nucom", fila: 17, complexidade: "Média", fornecedor: "Gráfica (Impressão A3)", titulo: "Placas de Sinalização — Banheiros, Refeitório, Auditório e Cantina", cat: "Sinalização & Check-in", status: "a_fazer", spec: "A3 · Banheiro Masc/Fem/Geral, Refeitório, Auditório, Cantina, Dormitórios, Piscina, Saúde", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-A3-SINALIZAÇÃO.pdf", etiquetas: ["e_grafica"], membros: ["m_nucom"], checklist: [] },
+      { id: "N19", boardId: "q_nucom", fila: 18, complexidade: "Baixa", fornecedor: "Gráfica (Impressão A3)", titulo: "Placas de Sinalização — Coleta Seletiva & Refeitório", cat: "Sinalização & Check-in", status: "a_fazer", spec: "A3 · Lixo Seco, Lixo Orgânico, Talheres, Pratos, Xícaras e Copos", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-A3-SINALIZAÇÃO-NOVOS.pdf", etiquetas: ["e_grafica"], membros: ["m_nucom"], checklist: [] },
+      { id: "N16", boardId: "q_nucom", fila: 19, complexidade: "Média", fornecedor: "Gráfica (Impressão A3)", titulo: "Placa Programação das Atividades Gerais", cat: "Placas & Atividades", status: "a_fazer", spec: "A3 / Banner · Grade de horários diários para fixar no refeitório e auditório", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. horários do Programa-Folheto 2027", etiquetas: ["e_grafica"], membros: ["m_nucom"], checklist: [] },
+      { id: "N17", boardId: "q_nucom", fila: 20, complexidade: "Baixa", fornecedor: "Gráfica (Impressão A3)", titulo: "Placa Competições Esportivas, Gincanas & Jogos", cat: "Placas & Atividades", status: "a_fazer", spec: "A3 · Cronograma de futebol, vôlei, dominó e salão de jogos", resp: "NUCOM / Esportes", prazo: "Gráfica", obs: "Alinhar horários com equipe de Esportes (Vítor / Alisson / Wellington / Ana)", etiquetas: ["e_briefing", "e_grafica"], membros: ["m_nucom", "m_esp"], checklist: [] },
+      { id: "N22", boardId: "q_nucom", fila: 21, complexidade: "Baixa", fornecedor: "Gráfica (Impressos Kit)", titulo: "Bloco de Notas (10×15cm) + Adesivo Bem-Vindo (5cm)", cat: "Impressos & Kits", status: "a_fazer", spec: "Bloco 10×15cm e Adesivo Bem-Vindo 5cm para compor o kit do participante", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-BLOCODENOTAS-10CMX15CM.pdf e ADESIVOBEMVINDO-5CM.pdf", etiquetas: ["e_grafica"], membros: ["m_nucom"], checklist: [] },
+      { id: "N15", boardId: "q_nucom", fila: 22, complexidade: "Baixa", fornecedor: "Impressão IBCT (A4)", titulo: "Placa A4 QR Code da Programação Geral", cat: "Placas & Atividades", status: "aprovado", spec: "A4 vertical · QR Code apontando para o PDF do Programa no Drive", resp: "Coordenação", prazo: "Pronto", obs: "Arquivo pronto no Studio: placa_qrcode_programa_retiro_2027.pdf", etiquetas: ["e_aprov_coord"], membros: ["m_coord"], checklist: [{ t: "Gerar QR Code com link fixo do Drive", ok: true }, { t: "Gerar placa A4 pronta p/ impressão", ok: true }] },
+
+      // Exemplos iniciais dos outros quadros da Área de Trabalho
+      { id: "S01", boardId: "q_secretaria", fila: 1, complexidade: "Alta", fornecedor: "Posto Check-in", titulo: "Conferência de Procurações LIGA (12–17 anos)", cat: "Sinalização & Check-in", status: "g_fazer", spec: "Menores sem os pais precisam de Tutor Legal + Procuração c/ firma reconhecida; entregar ao Pr. Guilherme no Check-in se não anexada no sistema", resp: "Secretaria / Pr. Guilherme", prazo: "06/02/2027", obs: "Regra incluída nas Recomendações Gerais v3", etiquetas: ["e_urgente"], membros: ["m_sec", "m_liga"], checklist: [{ t: "Separar pasta de procurações anexadas no sistema", ok: false }, { t: "Deixar lista de pendentes na mesa do Pr. Guilherme", ok: false }] },
+      { id: "S02", boardId: "q_secretaria", fila: 2, complexidade: "Média", fornecedor: "Check-in Sítio", titulo: "Organização das 3 Mesas Alfabéticas + CROSS + Camisetas", cat: "Sinalização & Check-in", status: "g_fazer", spec: "Mesas A–H, I–N, O–Z (Credenciamento + Pulseira + KIT), Mesa CROSS (0–11) e Mesa Camisetas", resp: "Aldila / Rosa / Equipe", prazo: "05/02/2027", obs: "Bagagens etiquetadas ficam nos carros até depois do almoço", etiquetas: [], membros: ["m_sec", "m_cross"], checklist: [] },
+      { id: "L01", boardId: "q_logistica", fila: 1, complexidade: "Média", fornecedor: "MM Transporte", titulo: "Caravana & Carona Solidária (EPTG 07h15) + Kombi", cat: "Geral / Outros", status: "g_fazer", spec: "Saída sábado 06/02 às 07h15 na Igreja da EPTG; Kombi para pessoas e pequenas bagagens etiquetadas", resp: "Alfredo Gama / Deuzinha", prazo: "06/02/2027", obs: "Contato: (61) 99609-1755", etiquetas: [], membros: ["m_transp", "m_coord"], checklist: [] },
+      { id: "E01", boardId: "q_esportes", fila: 1, complexidade: "Baixa", fornecedor: "Sítio Quinca Donna", titulo: "Grade de Torneios (Futebol, Vôlei, Dominó & Jogos)", cat: "Placas & Atividades", status: "g_fazer", spec: "Definir horários das tardes livres e enviar p/ NUCOM montar a placa A3", resp: "Vítor / Alisson / Wellington / Ana", prazo: "Pré-retiro", obs: "Integrar com horário dos infláveis (14h–18h)", etiquetas: ["e_briefing"], membros: ["m_esp", "m_cross"], checklist: [] }
     ];
 
     const SEED_BY_ID = Object.fromEntries(SEED_CARDS.map(c => [c.id, c]));
+
     const LOCAL_KEY = "nucom_kanban_2027_cache";
+    const LOCAL_CFG_KEY = "nucom_kanban_2027_cfg";
+    const ACTIVE_BOARD_KEY = "nucom_kanban_active_board";
     const OP_KEY = "nucom_kanban_op";
     const AUTH_KEY = "nucom_kanban_auth";
 
+    let boardConfig = normalizarConfig(JSON.parse(localStorage.getItem(LOCAL_CFG_KEY) || "null"));
+    let activeBoardId = localStorage.getItem(ACTIVE_BOARD_KEY) || boardConfig.quadros[0].id;
     let cards = normalizarLista(JSON.parse(localStorage.getItem(LOCAL_KEY) || "null") || [...SEED_CARDS]);
     let catAtiva = "Todas";
     let sb = null;
     let operador = sessionStorage.getItem(OP_KEY) || "";
     let dragId = null;
 
+    let modalEtiquetas = [];
+    let modalMembros = [];
+    let modalChecklist = [];
+    let modalQMembros = [];
+
+    function normalizarConfig(raw) {
+      if (!raw) {
+        return {
+          workspaceNome: "Área de Trabalho — Retiro Espiritual 2027 (IBCT)",
+          equipe: DEFAULT_EQUIPE.map(m => ({ ...m })),
+          etiquetas: DEFAULT_ETIQUETAS.map(e => ({ ...e })),
+          quadros: DEFAULT_QUADROS.map(q => ({ ...q, membros: [...q.membros], colunas: q.colunas.map(c => ({ ...c })) }))
+        };
+      }
+      // Migração v4 -> v5 (quando havia apenas colunas únicas no root)
+      let quadros = Array.isArray(raw.quadros) && raw.quadros.length ? raw.quadros : null;
+      if (!quadros) {
+        const colsNucom = Array.isArray(raw.colunas) && raw.colunas.length ? raw.colunas : DEFAULT_COLUNAS_NUCOM;
+        quadros = DEFAULT_QUADROS.map(q => q.id === "q_nucom"
+          ? { ...q, colunas: colsNucom.map(c => ({ ...c })) }
+          : { ...q, membros: [...q.membros], colunas: q.colunas.map(c => ({ ...c })) }
+        );
+      }
+      return {
+        workspaceNome: raw.workspaceNome || "Área de Trabalho — Retiro Espiritual 2027 (IBCT)",
+        equipe: Array.isArray(raw.equipe) && raw.equipe.length ? raw.equipe : DEFAULT_EQUIPE.map(m => ({ ...m })),
+        etiquetas: Array.isArray(raw.etiquetas) ? raw.etiquetas : DEFAULT_ETIQUETAS.map(e => ({ ...e })),
+        quadros
+      };
+    }
+
+    function getQuadroAtivo() {
+      let q = boardConfig.quadros.find(x => x.id === activeBoardId);
+      if (!q) {
+        q = boardConfig.quadros[0];
+        activeBoardId = q.id;
+      }
+      return q;
+    }
+
     function normalizarCard(c, idx = 0) {
       const def = SEED_BY_ID[c.id] || {};
       return {
         ...def,
         ...c,
+        boardId: c.boardId || def.boardId || "q_nucom",
         fila: Number(c.fila || def.fila || (idx + 1)),
         complexidade: c.complexidade || def.complexidade || "Média",
-        fornecedor: c.fornecedor !== undefined ? c.fornecedor : (def.fornecedor || "")
+        fornecedor: c.fornecedor !== undefined ? c.fornecedor : (def.fornecedor || ""),
+        etiquetas: Array.isArray(c.etiquetas) ? c.etiquetas : (def.etiquetas ? [...def.etiquetas] : []),
+        membros: Array.isArray(c.membros) ? c.membros : (def.membros ? [...def.membros] : []),
+        checklist: Array.isArray(c.checklist) ? c.checklist : (def.checklist ? def.checklist.map(x => ({ ...x })) : [])
       };
     }
 
     function normalizarLista(lista) {
       const map = new Map();
       lista.forEach((c, i) => {
+        if (!c || c.id === CONFIG_ROW_ID) return;
         const nc = normalizarCard(c, i);
         map.set(nc.id, nc);
       });
-      // Garante N22 se vier de carga v1
       if (!map.has("N22") && map.has("N21")) {
-        map.set("N22", { ...SEED_BY_ID["N22"] });
+        map.set("N22", normalizarCard(SEED_BY_ID["N22"]));
       }
       return Array.from(map.values());
     }
@@ -293,7 +611,8 @@
       if (cat === "Banners & Sublimação") return "cat-banner";
       if (cat === "Impressos & Kits") return "cat-impresso";
       if (cat === "Sinalização & Check-in") return "cat-sinal";
-      return "cat-placa";
+      if (cat === "Placas & Atividades") return "cat-placa";
+      return "cat-geral";
     }
 
     function cpxClass(cpx) {
@@ -302,48 +621,140 @@
       return "cpx-Media";
     }
 
-    function statusNome(id) {
-      const col = COLUNAS.find(x => x.id === id);
+    function getMembro(id) {
+      return boardConfig.equipe.find(m => m.id === id);
+    }
+
+    function getEtiqueta(id) {
+      return boardConfig.etiquetas.find(e => e.id === id);
+    }
+
+    function getIniciais(nome) {
+      const parts = String(nome || "?").replace(/\(.*?\)/g, "").trim().split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return (parts[0] || "?").slice(0, 2).toUpperCase();
+    }
+
+    function statusNome(id, boardId) {
+      const q = boardConfig.quadros.find(x => x.id === (boardId || activeBoardId)) || getQuadroAtivo();
+      const col = q.colunas.find(x => x.id === id);
       return col ? col.nome : id;
     }
 
+    function quadroNome(id) {
+      return (boardConfig.quadros.find(x => x.id === id) || {}).nome || id;
+    }
+
+    function renderWorkspaceBar() {
+      document.getElementById("wsNomeHeader").textContent = boardConfig.workspaceNome;
+      const bar = document.getElementById("wsBoardsBar");
+      bar.innerHTML = `<span class="ws-title">Quadros:</span>` +
+        boardConfig.quadros.map(q => {
+          const cnt = cards.filter(c => c.boardId === q.id).length;
+          const act = q.id === activeBoardId ? "active" : "";
+          return `<button type="button" class="board-tab ${act}" onclick="selecionarQuadro('${q.id}')">
+            <span class="board-dot" style="background:${esc(q.cor || "#0d9488")}"></span>
+            <span>${esc(q.nome)}</span>
+            <span class="board-tab-cnt">${cnt}</span>
+          </button>`;
+        }).join("") +
+        `<button type="button" class="board-tab" onclick="abrirModalQuadro(null)" title="Criar novo quadro na Área de Trabalho">+ Novo Quadro</button>`;
+
+      const qAtivo = getQuadroAtivo();
+      const membrosQuadro = (qAtivo.membros && qAtivo.membros.length)
+        ? qAtivo.membros.map(id => getMembro(id)).filter(Boolean)
+        : boardConfig.equipe;
+
+      document.getElementById("wsTeamAvatars").innerHTML = membrosQuadro.slice(0, 7).map(m =>
+        `<span class="avatar" style="background:${esc(m.cor || "#2563eb")}" title="${esc(m.nome)}${m.email ? " · " + m.email : ""}" onclick="abrirModalEquipe()">${esc(getIniciais(m.nome))}</span>`
+      ).join("");
+
+      document.getElementById("quadroSubBar").innerHTML = `<strong>${esc(qAtivo.nome)}:</strong> ${esc(qAtivo.sub || "Quadro colaborativo da Área de Trabalho Retiro 2027.")}`;
+    }
+
+    window.selecionarQuadro = function(qId) {
+      activeBoardId = qId;
+      localStorage.setItem(ACTIVE_BOARD_KEY, qId);
+      renderWorkspaceBar();
+      renderBoard();
+    };
+
     function montarTextoEmail(c) {
+      const etqNomes = (c.etiquetas || []).map(id => getEtiqueta(id)?.nome).filter(Boolean).join(", ");
+      const memNomes = (c.membros || []).map(id => {
+        const m = getMembro(id);
+        return m ? (m.email ? `${m.nome} (${m.email})` : m.nome) : "";
+      }).filter(Boolean).join(", ");
+      const chkList = c.checklist || [];
+      const chkDone = chkList.filter(i => i.ok).length;
+      const chkTxt = chkList.length ? `${chkDone}/${chkList.length} itens` : "-";
       return [
-        `Demanda NUCOM — Retiro Espiritual 2027 (IBCT)`,
+        `Retiro Espiritual 2027 (IBCT) — ${quadroNome(c.boardId)}`,
         `----------------------------------------`,
-        `Peça: ${c.titulo}`,
-        `Etapa atual: ${statusNome(c.status)}`,
+        `Cartão: ${c.titulo}`,
+        `Lista/Etapa atual: ${statusNome(c.status, c.boardId)}`,
         `Fila: #${c.fila || "-"} | Complexidade: ${c.complexidade || "Média"}`,
+        `Etiquetas: ${etqNomes || "-"} | Checklist: ${chkTxt}`,
+        `Time atribuído: ${memNomes || "-"}`,
         `Categoria: ${c.cat}`,
         `Medidas / Especificação: ${c.spec || "-"}`,
         `Fornecedor / Destino: ${c.fornecedor || "-"}`,
         `Responsável: ${c.resp || "-"} | Prazo: ${c.prazo || "-"}`,
         `Observações: ${c.obs || "-"}`,
         ``,
-        `Fluxo: Coordenação → Secretaria (${SUPABASE_CONFIG.emailSecretaria}) → NUCOM → Prévia p/ Secretaria c/c Coordenação → Fornecedor.`
+        `Fluxo oficial: Coordenação → Secretaria (${SUPABASE_CONFIG.emailSecretaria}) → NUCOM → Prévia p/ Secretaria c/c Coordenação → Fornecedor.`
       ].join("\n");
+    }
+
+    function abrirGmail(to, cc, assunto, corpo) {
+      let url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
+      if (cc) url += `&cc=${encodeURIComponent(cc)}`;
+      const win = window.open(url, "_blank", "noopener");
+      if (!win) window.location.href = url;
     }
 
     window.enviarEmailCard = function(id) {
       const c = cards.find(x => x.id === id);
       if (!c) return;
-      const assunto = encodeURIComponent(`[Retiro 2027 · NUCOM] ${c.titulo} (${statusNome(c.status)})`);
-      const corpo = encodeURIComponent(montarTextoEmail(c));
-      window.location.href = `mailto:${SUPABASE_CONFIG.emailSecretaria}?subject=${assunto}&body=${corpo}`;
+      const ccEmails = (c.membros || [])
+        .map(mid => getMembro(mid)?.email)
+        .filter(em => em && em.toLowerCase() !== SUPABASE_CONFIG.emailSecretaria.toLowerCase());
+      const ccUnique = [...new Set(ccEmails)].join(",");
+      abrirGmail(
+        SUPABASE_CONFIG.emailSecretaria,
+        ccUnique,
+        `[Retiro 2027 · ${quadroNome(c.boardId)}] ${c.titulo} (${statusNome(c.status, c.boardId)})`,
+        montarTextoEmail(c)
+      );
     };
 
-    function renderStats() {
-      const total = cards.length;
-      const done = cards.filter(c => c.status === "aprovado").length;
+    document.getElementById("btnGmailEquipe").onclick = () => {
+      const q = getQuadroAtivo();
+      const memIds = (q.membros && q.membros.length) ? q.membros : boardConfig.equipe.map(m => m.id);
+      const emails = [...new Set(memIds.map(id => getMembro(id)?.email).filter(Boolean))];
+      const to = emails[0] || SUPABASE_CONFIG.emailSecretaria;
+      const cc = emails.slice(1).join(",");
+      abrirGmail(
+        to,
+        cc,
+        `[Retiro 2027 · ${q.nome}] Alinhamento da Equipe`,
+        `Olá equipe do quadro "${q.nome}" (Retiro Espiritual 2027 — IBCT),\n\nSegue atualização das demandas:\n`
+      );
+    };
+
+    function renderStats(boardCards, cols) {
+      const total = boardCards.length;
+      const lastColId = cols.length ? cols[cols.length - 1].id : "";
+      const done = boardCards.filter(c => c.status === lastColId).length;
       const pct = total ? Math.round((done / total) * 100) : 0;
-      const counts = COLUNAS.map(col => ({
+      const counts = cols.map(col => ({
         nome: col.nome,
-        n: cards.filter(c => c.status === col.id).length
+        n: boardCards.filter(c => c.status === col.id).length
       }));
       document.getElementById("statsRow").innerHTML = `
-        <div class="stat-card"><div class="lbl">Total de Demandas</div><div class="val">${total}</div></div>
-        ${counts.map(c => `<div class="stat-card"><div class="lbl">${c.nome}</div><div class="val">${c.n}</div></div>`).join("")}
-        <div class="stat-card"><div class="lbl">Liberado p/ Fornecedor</div><div class="val" style="color:var(--ok)">${pct}%</div></div>
+        <div class="stat-card"><div class="lbl">Cartões no Quadro</div><div class="val">${total}</div></div>
+        ${counts.map(c => `<div class="stat-card"><div class="lbl">${esc(c.nome)}</div><div class="val">${c.n}</div></div>`).join("")}
+        <div class="stat-card"><div class="lbl">Na Última Lista</div><div class="val" style="color:var(--ok)">${pct}%</div></div>
       `;
     }
 
@@ -351,6 +762,20 @@
       document.getElementById("catPills").innerHTML = CATEGORIAS.map(cat =>
         `<button type="button" class="pill ${cat === catAtiva ? "active" : ""}" onclick="setCat('${cat}')">${cat}</button>`
       ).join("");
+    }
+
+    function renderFiltrosAux() {
+      const selE = document.getElementById("filtroEtiqueta");
+      const atualE = selE.value || "Todas";
+      selE.innerHTML = `<option value="Todas">Etiqueta: Todas</option>` +
+        boardConfig.etiquetas.map(e => `<option value="${e.id}">${esc(e.nome)}</option>`).join("");
+      if (boardConfig.etiquetas.some(e => e.id === atualE)) selE.value = atualE;
+
+      const selM = document.getElementById("filtroMembro");
+      const atualM = selM.value || "Todos";
+      selM.innerHTML = `<option value="Todos">Membro: Todos</option>` +
+        boardConfig.equipe.map(m => `<option value="${m.id}">${esc(m.nome)}</option>`).join("");
+      if (boardConfig.equipe.some(m => m.id === atualM)) selM.value = atualM;
     }
 
     window.setCat = function(cat) {
@@ -370,60 +795,106 @@
     }
 
     function renderBoard() {
+      const qAtivo = getQuadroAtivo();
+      const cols = qAtivo.colunas;
+      const boardCards = cards.filter(c => c.boardId === qAtivo.id);
+
       const q = (document.getElementById("busca").value || "").trim().toLowerCase();
       const cpxF = document.getElementById("filtroCpx").value;
-      const filtrados = cards.filter(c => {
+      const etqF = document.getElementById("filtroEtiqueta").value || "Todas";
+      const memF = document.getElementById("filtroMembro").value || "Todos";
+
+      const filtrados = boardCards.filter(c => {
         if (catAtiva !== "Todas" && c.cat !== catAtiva) return false;
         if (cpxF !== "Todas" && c.complexidade !== cpxF) return false;
+        if (etqF !== "Todas" && !(c.etiquetas || []).includes(etqF)) return false;
+        if (memF !== "Todos" && !(c.membros || []).includes(memF)) return false;
         if (!q) return true;
-        return [c.titulo, c.cat, c.spec, c.resp, c.prazo, c.obs, c.fornecedor, c.complexidade].join(" ").toLowerCase().includes(q);
+        const etqTxt = (c.etiquetas || []).map(id => getEtiqueta(id)?.nome || "").join(" ");
+        const memTxt = (c.membros || []).map(id => getMembro(id)?.nome || "").join(" ");
+        const chkTxt = (c.checklist || []).map(i => i.t).join(" ");
+        return [c.titulo, c.cat, c.spec, c.resp, c.prazo, c.obs, c.fornecedor, c.complexidade, etqTxt, memTxt, chkTxt].join(" ").toLowerCase().includes(q);
       });
 
       const board = document.getElementById("board");
-      board.innerHTML = COLUNAS.map((col, idx) => {
+      board.innerHTML = cols.map((col, idx) => {
         const colCards = filtrados.filter(c => c.status === col.id).sort(ordenarFila);
         return `
           <div class="col" data-col="${col.id}" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event, '${col.id}')">
             <div class="col-hdr">
               <div>
-                <span>${col.nome}</span>
-                <span class="col-sub">${col.sub}</span>
+                <span>${esc(col.nome)}</span>
+                ${col.sub ? `<span class="col-sub">${esc(col.sub)}</span>` : ""}
               </div>
-              <span class="col-count">${colCards.length}</span>
+              <div class="col-hdr-right">
+                <button type="button" class="btn-xs" onclick="abrirModalLista('${col.id}')" title="Editar ou excluir lista">✎</button>
+                <span class="col-count">${colCards.length}</span>
+              </div>
             </div>
-            ${colCards.map(c => `
-              <div class="card" draggable="true" ondragstart="onDragStart('${c.id}')">
-                <div class="card-top">
-                  <div class="badges">
-                    <span class="fila-tag">#${c.fila || "-"}</span>
-                    <span class="cpx ${cpxClass(c.complexidade)}">${esc(c.complexidade || "Média")}</span>
-                    <span class="cat ${catClass(c.cat)}">${esc(c.cat)}</span>
+            <div class="col-cards">
+              ${colCards.map(c => {
+                const etqs = (c.etiquetas || []).map(id => getEtiqueta(id)).filter(Boolean);
+                const mems = (c.membros || []).map(id => getMembro(id)).filter(Boolean);
+                const chks = c.checklist || [];
+                const chkDone = chks.filter(i => i.ok).length;
+                const chkPct = chks.length ? Math.round((chkDone / chks.length) * 100) : 0;
+                const chkAllDone = chks.length > 0 && chkDone === chks.length;
+                return `
+                  <div class="card" draggable="true" ondragstart="onDragStart('${c.id}')">
+                    ${etqs.length ? `<div class="labels-row">${etqs.map(e => `<span class="lbl-chip" style="background:${esc(e.cor)}">${esc(e.nome)}</span>`).join("")}</div>` : ""}
+                    <div class="card-top">
+                      <div class="badges">
+                        <span class="fila-tag">#${c.fila || "-"}</span>
+                        <span class="cpx ${cpxClass(c.complexidade)}">${esc(c.complexidade || "Média")}</span>
+                        <span class="cat ${catClass(c.cat)}">${esc(c.cat)}</span>
+                      </div>
+                      <button type="button" class="btn-xs" onclick="abrirModal('${c.id}')">Editar</button>
+                    </div>
+                    <h3>${esc(c.titulo)}</h3>
+                    ${c.spec ? `<div class="spec">${esc(c.spec)}</div>` : ""}
+                    <div class="meta">
+                      ${c.fornecedor ? `<span><strong>Forn.:</strong> ${esc(c.fornecedor)}</span>` : ""}
+                      ${c.resp ? `<span><strong>Resp.:</strong> ${esc(c.resp)}</span>` : ""}
+                      ${c.prazo ? `<span><strong>Prazo:</strong> ${esc(c.prazo)}</span>` : ""}
+                    </div>
+                    ${(chks.length || mems.length) ? `
+                      <div class="card-foot-tags">
+                        <div>
+                          ${chks.length ? `
+                            <div class="chk-badge ${chkAllDone ? "done" : ""}" onclick="abrirModal('${c.id}')" title="Clique para marcar itens do checklist">
+                              <span>☑ ${chkDone}/${chks.length}</span>
+                              <div class="chk-mini-bar"><div class="chk-mini-fill" style="width:${chkPct}%"></div></div>
+                            </div>
+                          ` : ""}
+                        </div>
+                        <div class="avatar-stack">
+                          ${mems.map(m => `<span class="avatar avatar-sm" style="background:${esc(m.cor || "#2563eb")}" title="${esc(m.nome)}${m.email ? " · " + m.email : ""}">${esc(getIniciais(m.nome))}</span>`).join("")}
+                        </div>
+                      </div>
+                    ` : ""}
+                    ${c.obs ? `<div style="font-size:11.2px;color:#475569;margin-bottom:7px;">${esc(c.obs)}</div>` : ""}
+                    <div class="card-actions">
+                      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                        ${idx > 0 ? `<button type="button" class="btn-xs" onclick="moverCard('${c.id}', '${cols[idx-1].id}')">← Voltar</button>` : ""}
+                        <button type="button" class="btn-xs btn-mail" onclick="enviarEmailCard('${c.id}')" title="Abrir no Gmail para Secretaria + Time do cartão">✉ Gmail</button>
+                      </div>
+                      <div>
+                        ${idx < cols.length - 1 ? `<button type="button" class="btn-xs" onclick="moverCard('${c.id}', '${cols[idx+1].id}')">Avançar →</button>` : ""}
+                      </div>
+                    </div>
                   </div>
-                  <button type="button" class="btn-xs" onclick="abrirModal('${c.id}')">Editar</button>
-                </div>
-                <h3>${esc(c.titulo)}</h3>
-                ${c.spec ? `<div class="spec">${esc(c.spec)}</div>` : ""}
-                <div class="meta">
-                  ${c.fornecedor ? `<span><strong>Forn.:</strong> ${esc(c.fornecedor)}</span>` : ""}
-                  ${c.resp ? `<span><strong>Resp.:</strong> ${esc(c.resp)}</span>` : ""}
-                  ${c.prazo ? `<span><strong>Prazo:</strong> ${esc(c.prazo)}</span>` : ""}
-                </div>
-                ${c.obs ? `<div style="font-size:11.2px;color:#475569;margin-bottom:7px;">${esc(c.obs)}</div>` : ""}
-                <div class="card-actions">
-                  <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                    ${idx > 0 ? `<button type="button" class="btn-xs" onclick="moverCard('${c.id}', '${COLUNAS[idx-1].id}')">← Voltar</button>` : ""}
-                    <button type="button" class="btn-xs btn-mail" onclick="enviarEmailCard('${c.id}')" title="Enviar para ${SUPABASE_CONFIG.emailSecretaria}">✉ E-mail</button>
-                  </div>
-                  <div>
-                    ${idx < COLUNAS.length - 1 ? `<button type="button" class="btn-xs" onclick="moverCard('${c.id}', '${COLUNAS[idx+1].id}')">Avançar →</button>` : ""}
-                  </div>
-                </div>
-              </div>
-            `).join("")}
+                `;
+              }).join("")}
+            </div>
+            <button type="button" class="col-add-btn" onclick="abrirModal(null, '${col.id}')">+ Adicionar cartão</button>
           </div>
         `;
-      }).join("");
-      renderStats();
+      }).join("") + `
+        <div class="add-list-col">
+          <button type="button" class="btn" onclick="abrirModalLista(null)">+ Adicionar outra lista</button>
+        </div>
+      `;
+      renderStats(boardCards, cols);
     }
 
     function esc(s) {
@@ -439,6 +910,27 @@
       if (dragId) moverCard(dragId, colId);
       dragId = null;
     };
+
+    async function salvarConfigNuvem() {
+      localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(boardConfig));
+      if (!sb || !navigator.onLine) {
+        setBadge("● Offline (salvo local)", "#b45309");
+        return;
+      }
+      const now = new Date().toISOString();
+      const { error } = await sb.from("nucom_kanban").upsert({
+        id: CONFIG_ROW_ID,
+        dados: { ...boardConfig, updatedBy: operador, updatedAt: now },
+        updated_at: now
+      }, { onConflict: "id" });
+      if (error) {
+        console.error(error);
+        mostrarErroTabela(error);
+        setBadge("● Erro ao gravar", "#b91c1c");
+      } else {
+        setBadge("● Online (sincronizado)", "#15803d");
+      }
+    }
 
     async function salvarCardNuvem(card) {
       localStorage.setItem(LOCAL_KEY, JSON.stringify(cards));
@@ -488,23 +980,39 @@
           return;
         }
         document.getElementById("avisoTabela").hidden = true;
-        if (!data || data.length === 0) {
-          const rows = SEED_CARDS.map(c => ({
+        const rows = data || [];
+        const cfgRow = rows.find(r => r.id === CONFIG_ROW_ID);
+        if (cfgRow && cfgRow.dados) {
+          boardConfig = normalizarConfig(cfgRow.dados);
+          localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(boardConfig));
+        }
+
+        const cardRows = rows.filter(r => r.id !== CONFIG_ROW_ID);
+        if (cardRows.length === 0) {
+          const now = new Date().toISOString();
+          const seedRows = SEED_CARDS.map(c => ({
             id: c.id,
-            dados: { ...c, updatedBy: operador, updatedAt: new Date().toISOString() },
-            updated_at: new Date().toISOString()
+            dados: { ...c, updatedBy: operador, updatedAt: now },
+            updated_at: now
           }));
-          const { error: errIns } = await sb.from("nucom_kanban").upsert(rows, { onConflict: "id" });
+          seedRows.push({
+            id: CONFIG_ROW_ID,
+            dados: { ...boardConfig, updatedBy: operador, updatedAt: now },
+            updated_at: now
+          });
+          const { error: errIns } = await sb.from("nucom_kanban").upsert(seedRows, { onConflict: "id" });
           if (errIns) {
             mostrarErroTabela(errIns);
             return;
           }
-          cards = [...SEED_CARDS];
+          cards = normalizarLista(SEED_CARDS);
         } else {
-          cards = normalizarLista(data.map(r => r.dados));
+          cards = normalizarLista(cardRows.map(r => r.dados));
         }
         localStorage.setItem(LOCAL_KEY, JSON.stringify(cards));
         setBadge("● Online (sincronizado)", "#15803d");
+        renderWorkspaceBar();
+        renderFiltrosAux();
         renderBoard();
       } catch (e) {
         console.error(e);
@@ -526,17 +1034,107 @@
       carregarNuvem();
     }
 
-    window.abrirModal = function(id) {
+    // Pickers do Modal Cartão
+    function renderModalEtiquetas() {
+      const box = document.getElementById("cEtiquetasPicker");
+      box.innerHTML = boardConfig.etiquetas.map(e => {
+        const sel = modalEtiquetas.includes(e.id);
+        return `<button type="button" class="lbl-opt ${sel ? "selected" : ""}" style="background:${esc(e.cor)}" onclick="toggleModalEtiqueta('${e.id}')">${sel ? "✓ " : ""}${esc(e.nome)}</button>`;
+      }).join("");
+    }
+
+    window.toggleModalEtiqueta = function(id) {
+      if (modalEtiquetas.includes(id)) modalEtiquetas = modalEtiquetas.filter(x => x !== id);
+      else modalEtiquetas.push(id);
+      renderModalEtiquetas();
+    };
+
+    function renderModalMembros() {
+      const box = document.getElementById("cMembrosPicker");
+      box.innerHTML = boardConfig.equipe.map(m => {
+        const sel = modalMembros.includes(m.id);
+        return `<button type="button" class="member-opt ${sel ? "selected" : ""}" onclick="toggleModalMembro('${m.id}')">
+          <span class="avatar avatar-sm" style="background:${esc(m.cor || "#2563eb")};margin:0;">${esc(getIniciais(m.nome))}</span>
+          <span>${esc(m.nome)}</span>
+        </button>`;
+      }).join("");
+    }
+
+    window.toggleModalMembro = function(id) {
+      if (modalMembros.includes(id)) modalMembros = modalMembros.filter(x => x !== id);
+      else modalMembros.push(id);
+      renderModalMembros();
+    };
+
+    function renderModalChecklist() {
+      const list = document.getElementById("chkList");
+      const total = modalChecklist.length;
+      const done = modalChecklist.filter(i => i.ok).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("chkProgText").textContent = `${done}/${total} concluído (${pct}%)`;
+      const fill = document.getElementById("chkProgFill");
+      fill.style.width = `${pct}%`;
+      fill.className = "chk-prog-fill" + (total > 0 && done === total ? " done" : "");
+
+      list.innerHTML = modalChecklist.map((item, idx) => `
+        <div class="chk-item ${item.ok ? "checked" : ""}">
+          <input type="checkbox" ${item.ok ? "checked" : ""} onchange="toggleChkItem(${idx})">
+          <span>${esc(item.t)}</span>
+          <button type="button" class="btn-xs" style="color:var(--red);" onclick="delChkItem(${idx})" title="Remover item">✕</button>
+        </div>
+      `).join("");
+    }
+
+    window.toggleChkItem = function(idx) {
+      modalChecklist[idx].ok = !modalChecklist[idx].ok;
+      renderModalChecklist();
+    };
+
+    window.delChkItem = function(idx) {
+      modalChecklist.splice(idx, 1);
+      renderModalChecklist();
+    };
+
+    function addChkItem() {
+      const inp = document.getElementById("chkNovoInput");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      modalChecklist.push({ t: txt, ok: false });
+      inp.value = "";
+      renderModalChecklist();
+    }
+
+    document.getElementById("btnAddChk").onclick = addChkItem;
+    document.getElementById("chkNovoInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); addChkItem(); }
+    });
+
+    function popularSelectQuadrosEListas(selectedBoardId, selectedColId) {
+      const selB = document.getElementById("cBoard");
+      selB.innerHTML = boardConfig.quadros.map(q => `<option value="${esc(q.id)}">${esc(q.nome)}</option>`).join("");
+      selB.value = boardConfig.quadros.some(q => q.id === selectedBoardId) ? selectedBoardId : activeBoardId;
+
+      const qObj = boardConfig.quadros.find(q => q.id === selB.value) || getQuadroAtivo();
+      const selL = document.getElementById("cStatus");
+      selL.innerHTML = qObj.colunas.map(col => `<option value="${esc(col.id)}">${esc(col.nome)}</option>`).join("");
+      selL.value = qObj.colunas.some(c => c.id === selectedColId) ? selectedColId : qObj.colunas[0].id;
+    }
+
+    document.getElementById("cBoard").addEventListener("change", e => {
+      popularSelectQuadrosEListas(e.target.value, null);
+    });
+
+    window.abrirModal = function(id, defaultColId) {
       const m = document.getElementById("modalCard");
       const btnEx = document.getElementById("btnExcluir");
       if (id) {
         const c = cards.find(x => x.id === id);
         if (!c) return;
-        document.getElementById("modalTitle").textContent = "Editar Demanda";
+        document.getElementById("modalTitle").textContent = "Editar Cartão";
         document.getElementById("cId").value = c.id;
         document.getElementById("cTitulo").value = c.titulo || "";
         document.getElementById("cCat").value = c.cat || "Impressos & Kits";
-        document.getElementById("cStatus").value = c.status || "a_fazer";
+        popularSelectQuadrosEListas(c.boardId || activeBoardId, c.status);
         document.getElementById("cFila").value = c.fila || 1;
         document.getElementById("cCpx").value = c.complexidade || "Média";
         document.getElementById("cForn").value = c.fornecedor || "";
@@ -544,16 +1142,286 @@
         document.getElementById("cResp").value = c.resp || "";
         document.getElementById("cPrazo").value = c.prazo || "";
         document.getElementById("cObs").value = c.obs || "";
+        modalEtiquetas = [...(c.etiquetas || [])];
+        modalMembros = [...(c.membros || [])];
+        modalChecklist = (c.checklist || []).map(x => ({ ...x }));
         btnEx.hidden = false;
       } else {
-        document.getElementById("modalTitle").textContent = "Nova Demanda NUCOM";
+        const qAtivo = getQuadroAtivo();
+        document.getElementById("modalTitle").textContent = "Novo Cartão";
         document.getElementById("formCard").reset();
         document.getElementById("cId").value = "";
-        document.getElementById("cFila").value = cards.length + 1;
+        popularSelectQuadrosEListas(qAtivo.id, defaultColId || qAtivo.colunas[0].id);
+        document.getElementById("cFila").value = cards.filter(c => c.boardId === qAtivo.id).length + 1;
         document.getElementById("cCpx").value = "Média";
+        modalEtiquetas = [];
+        modalMembros = [];
+        modalChecklist = [];
         btnEx.hidden = true;
       }
+      renderModalMembros();
+      renderModalEtiquetas();
+      renderModalChecklist();
       m.hidden = false;
+    };
+
+    // Gerenciador de Etiquetas
+    window.abrirModalEtiquetas = function() {
+      renderMgrEtiquetas();
+      document.getElementById("modalEtiquetas").hidden = false;
+    };
+
+    function renderMgrEtiquetas() {
+      document.getElementById("lblMgrList").innerHTML = boardConfig.etiquetas.map((e, i) => `
+        <div class="lbl-mgr-row">
+          <input type="color" value="${esc(e.cor)}" onchange="editarEtiqueta(${i}, 'cor', this.value)">
+          <input type="text" value="${esc(e.nome)}" onchange="editarEtiqueta(${i}, 'nome', this.value)">
+          <button type="button" class="btn-xs" style="color:var(--red);" onclick="excluirEtiqueta(${i})">Excluir</button>
+        </div>
+      `).join("");
+    }
+
+    window.editarEtiqueta = async function(idx, campo, val) {
+      if (campo === "nome" && !val.trim()) return;
+      boardConfig.etiquetas[idx][campo] = campo === "nome" ? val.trim() : val;
+      renderFiltrosAux();
+      renderModalEtiquetas();
+      renderBoard();
+      await salvarConfigNuvem();
+    };
+
+    window.excluirEtiqueta = async function(idx) {
+      const rem = boardConfig.etiquetas[idx];
+      if (!confirm(`Excluir a etiqueta "${rem.nome}"?`)) return;
+      boardConfig.etiquetas.splice(idx, 1);
+      modalEtiquetas = modalEtiquetas.filter(id => id !== rem.id);
+      renderMgrEtiquetas();
+      renderFiltrosAux();
+      renderModalEtiquetas();
+      renderBoard();
+      await salvarConfigNuvem();
+    };
+
+    document.getElementById("btnAddLbl").onclick = async () => {
+      const nome = document.getElementById("novaLblNome").value.trim();
+      const cor = document.getElementById("novaLblCor").value;
+      if (!nome) return alert("Informe o nome da etiqueta.");
+      boardConfig.etiquetas.push({ id: "e_" + Date.now().toString(36), nome, cor });
+      document.getElementById("novaLblNome").value = "";
+      renderMgrEtiquetas();
+      renderFiltrosAux();
+      renderModalEtiquetas();
+      renderBoard();
+      await salvarConfigNuvem();
+    };
+
+    document.getElementById("btnEtiquetas").onclick = () => abrirModalEtiquetas();
+    document.getElementById("btnFecharLbl").onclick = () => { document.getElementById("modalEtiquetas").hidden = true; };
+
+    // Gerenciador de Equipe / Time
+    window.abrirModalEquipe = function() {
+      renderMgrEquipe();
+      document.getElementById("modalEquipe").hidden = false;
+    };
+
+    function renderMgrEquipe() {
+      document.getElementById("teamMgrList").innerHTML = boardConfig.equipe.map((m, i) => `
+        <div class="team-row">
+          <input type="color" value="${esc(m.cor || "#2563eb")}" onchange="editarMembro(${i}, 'cor', this.value)" title="Cor">
+          <input type="text" value="${esc(m.nome)}" onchange="editarMembro(${i}, 'nome', this.value)" placeholder="Nome">
+          <input type="text" value="${esc(m.papel || "")}" onchange="editarMembro(${i}, 'papel', this.value)" placeholder="Função">
+          <input type="email" value="${esc(m.email || "")}" onchange="editarMembro(${i}, 'email', this.value)" placeholder="E-mail">
+          <button type="button" class="btn-xs" style="color:var(--red);" onclick="excluirMembro(${i})">Excluir</button>
+        </div>
+      `).join("");
+    }
+
+    window.editarMembro = async function(idx, campo, val) {
+      if (campo === "nome" && !val.trim()) return;
+      boardConfig.equipe[idx][campo] = val.trim();
+      renderWorkspaceBar();
+      renderFiltrosAux();
+      renderModalMembros();
+      renderBoard();
+      await salvarConfigNuvem();
+    };
+
+    window.excluirMembro = async function(idx) {
+      const rem = boardConfig.equipe[idx];
+      if (!confirm(`Remover "${rem.nome}" do Time?`)) return;
+      boardConfig.equipe.splice(idx, 1);
+      modalMembros = modalMembros.filter(id => id !== rem.id);
+      renderMgrEquipe();
+      renderWorkspaceBar();
+      renderFiltrosAux();
+      renderModalMembros();
+      renderBoard();
+      await salvarConfigNuvem();
+    };
+
+    document.getElementById("btnAddMem").onclick = async () => {
+      const nome = document.getElementById("novoMemNome").value.trim();
+      const papel = document.getElementById("novoMemPapel").value.trim();
+      const email = document.getElementById("novoMemEmail").value.trim();
+      const cor = document.getElementById("novoMemCor").value;
+      if (!nome) return alert("Informe o nome do colaborador.");
+      boardConfig.equipe.push({ id: "m_" + Date.now().toString(36), nome, papel, email, cor });
+      document.getElementById("novoMemNome").value = "";
+      document.getElementById("novoMemPapel").value = "";
+      document.getElementById("novoMemEmail").value = "";
+      renderMgrEquipe();
+      renderWorkspaceBar();
+      renderFiltrosAux();
+      renderModalMembros();
+      await salvarConfigNuvem();
+    };
+
+    document.getElementById("btnEquipe").onclick = () => abrirModalEquipe();
+    document.getElementById("btnFecharEquipe").onclick = () => { document.getElementById("modalEquipe").hidden = true; };
+
+    // Modal Quadro (Criar / Editar Quadro)
+    function renderQMembros() {
+      document.getElementById("qMembrosPicker").innerHTML = boardConfig.equipe.map(m => {
+        const sel = modalQMembros.includes(m.id);
+        return `<button type="button" class="member-opt ${sel ? "selected" : ""}" onclick="toggleQMembro('${m.id}')">
+          <span class="avatar avatar-sm" style="background:${esc(m.cor || "#2563eb")};margin:0;">${esc(getIniciais(m.nome))}</span>
+          <span>${esc(m.nome)}</span>
+        </button>`;
+      }).join("");
+    }
+
+    window.toggleQMembro = function(id) {
+      if (modalQMembros.includes(id)) modalQMembros = modalQMembros.filter(x => x !== id);
+      else modalQMembros.push(id);
+      renderQMembros();
+    };
+
+    window.abrirModalQuadro = function(qId) {
+      const btnEx = document.getElementById("btnExcluirQuadro");
+      if (qId) {
+        const q = boardConfig.quadros.find(x => x.id === qId);
+        if (!q) return;
+        document.getElementById("modalQuadroTitle").textContent = "Configurar Quadro";
+        document.getElementById("qId").value = q.id;
+        document.getElementById("qNome").value = q.nome;
+        document.getElementById("qCor").value = q.cor || "#0d9488";
+        document.getElementById("qSub").value = q.sub || "";
+        modalQMembros = [...(q.membros || [])];
+        btnEx.hidden = boardConfig.quadros.length <= 1;
+      } else {
+        document.getElementById("modalQuadroTitle").textContent = "Novo Quadro na Área de Trabalho";
+        document.getElementById("formQuadro").reset();
+        document.getElementById("qId").value = "";
+        document.getElementById("qCor").value = "#0d9488";
+        modalQMembros = boardConfig.equipe.slice(0, 2).map(m => m.id);
+        btnEx.hidden = true;
+      }
+      renderQMembros();
+      document.getElementById("modalQuadro").hidden = false;
+    };
+
+    document.getElementById("btnEditarQuadro").onclick = () => abrirModalQuadro(activeBoardId);
+    document.getElementById("btnCancelarQuadro").onclick = () => { document.getElementById("modalQuadro").hidden = true; };
+
+    document.getElementById("formQuadro").addEventListener("submit", async e => {
+      e.preventDefault();
+      const id = document.getElementById("qId").value;
+      const nome = document.getElementById("qNome").value.trim();
+      const cor = document.getElementById("qCor").value;
+      const sub = document.getElementById("qSub").value.trim();
+      if (!nome) return;
+      if (id) {
+        const q = boardConfig.quadros.find(x => x.id === id);
+        if (q) { q.nome = nome; q.cor = cor; q.sub = sub; q.membros = [...modalQMembros]; }
+      } else {
+        const novoId = "q_" + Date.now().toString(36);
+        const pfx = novoId + "_";
+        boardConfig.quadros.push({
+          id: novoId,
+          nome,
+          cor,
+          sub,
+          membros: [...modalQMembros],
+          colunas: [
+            { id: pfx + "fazer", nome: "1. A Fazer", sub: "Solicitações iniciais" },
+            { id: pfx + "fazendo", nome: "2. Em Andamento", sub: "Em execução" },
+            { id: pfx + "revisao", nome: "3. Revisão", sub: "Conferência" },
+            { id: pfx + "feito", nome: "4. Concluído", sub: "Finalizado" }
+          ]
+        });
+        activeBoardId = novoId;
+        localStorage.setItem(ACTIVE_BOARD_KEY, activeBoardId);
+      }
+      document.getElementById("modalQuadro").hidden = true;
+      renderWorkspaceBar();
+      renderBoard();
+      await salvarConfigNuvem();
+    });
+
+    document.getElementById("btnExcluirQuadro").onclick = async () => {
+      const id = document.getElementById("qId").value;
+      if (!id) return;
+      if (cards.some(c => c.boardId === id)) return alert("Mova ou exclua os cartões deste quadro antes de removê-lo.");
+      boardConfig.quadros = boardConfig.quadros.filter(q => q.id !== id);
+      activeBoardId = boardConfig.quadros[0].id;
+      localStorage.setItem(ACTIVE_BOARD_KEY, activeBoardId);
+      document.getElementById("modalQuadro").hidden = true;
+      renderWorkspaceBar();
+      renderBoard();
+      await salvarConfigNuvem();
+    };
+
+    // Modal Listas dentro do Quadro ativo
+    window.abrirModalLista = function(colId) {
+      const q = getQuadroAtivo();
+      const btnEx = document.getElementById("btnExcluirLista");
+      if (colId) {
+        const col = q.colunas.find(c => c.id === colId);
+        if (!col) return;
+        document.getElementById("modalListaTitle").textContent = "Editar Lista";
+        document.getElementById("lId").value = col.id;
+        document.getElementById("lNome").value = col.nome;
+        document.getElementById("lSub").value = col.sub || "";
+        btnEx.hidden = q.colunas.length <= 1;
+      } else {
+        document.getElementById("modalListaTitle").textContent = "Nova Lista no Quadro";
+        document.getElementById("formLista").reset();
+        document.getElementById("lId").value = "";
+        btnEx.hidden = true;
+      }
+      document.getElementById("modalLista").hidden = false;
+    };
+
+    document.getElementById("btnCancelarLista").onclick = () => { document.getElementById("modalLista").hidden = true; };
+
+    document.getElementById("formLista").addEventListener("submit", async e => {
+      e.preventDefault();
+      const q = getQuadroAtivo();
+      const id = document.getElementById("lId").value;
+      const nome = document.getElementById("lNome").value.trim();
+      const sub = document.getElementById("lSub").value.trim();
+      if (!nome) return;
+      if (id) {
+        const col = q.colunas.find(c => c.id === id);
+        if (col) { col.nome = nome; col.sub = sub; }
+      } else {
+        q.colunas.push({ id: "col_" + Date.now().toString(36), nome, sub });
+      }
+      document.getElementById("modalLista").hidden = true;
+      renderBoard();
+      await salvarConfigNuvem();
+    });
+
+    document.getElementById("btnExcluirLista").onclick = async () => {
+      const q = getQuadroAtivo();
+      const id = document.getElementById("lId").value;
+      if (!id) return;
+      const temCards = cards.some(c => c.boardId === q.id && c.status === id);
+      if (temCards) return alert("Mova ou exclua os cartões desta lista antes de removê-la.");
+      q.colunas = q.colunas.filter(c => c.id !== id);
+      document.getElementById("modalLista").hidden = true;
+      renderBoard();
+      await salvarConfigNuvem();
     };
 
     document.getElementById("btnNovo").onclick = () => abrirModal(null);
@@ -561,9 +1429,13 @@
     document.getElementById("btnReload").onclick = () => carregarNuvem();
     document.getElementById("busca").addEventListener("input", renderBoard);
     document.getElementById("filtroCpx").addEventListener("change", renderBoard);
+    document.getElementById("filtroEtiqueta").addEventListener("change", renderBoard);
+    document.getElementById("filtroMembro").addEventListener("change", renderBoard);
 
     document.getElementById("btnCopiarMail").onclick = async () => {
+      const bId = document.getElementById("cBoard").value;
       const obj = {
+        boardId: bId,
         titulo: document.getElementById("cTitulo").value.trim() || "(Sem título)",
         status: document.getElementById("cStatus").value,
         fila: document.getElementById("cFila").value,
@@ -573,9 +1445,12 @@
         fornecedor: document.getElementById("cForn").value.trim(),
         resp: document.getElementById("cResp").value.trim(),
         prazo: document.getElementById("cPrazo").value.trim(),
-        obs: document.getElementById("cObs").value.trim()
+        obs: document.getElementById("cObs").value.trim(),
+        etiquetas: [...modalEtiquetas],
+        membros: [...modalMembros],
+        checklist: [...modalChecklist]
       };
-      const txt = `Para: ${SUPABASE_CONFIG.emailSecretaria}\nAssunto: [Retiro 2027 · NUCOM] ${obj.titulo} (${statusNome(obj.status)})\n\n` + montarTextoEmail(obj);
+      const txt = `Para: ${SUPABASE_CONFIG.emailSecretaria}\nAssunto: [Retiro 2027 · ${quadroNome(bId)}] ${obj.titulo} (${statusNome(obj.status, bId)})\n\n` + montarTextoEmail(obj);
       try {
         await navigator.clipboard.writeText(txt);
         alert("Texto copiado! Cole no seu e-mail para ibcentral@gmail.com.");
@@ -587,8 +1462,10 @@
     document.getElementById("formCard").addEventListener("submit", async e => {
       e.preventDefault();
       const idExist = document.getElementById("cId").value;
+      const bId = document.getElementById("cBoard").value;
       const obj = {
         id: idExist || ("N_" + Date.now().toString(36)),
+        boardId: bId,
         titulo: document.getElementById("cTitulo").value.trim(),
         cat: document.getElementById("cCat").value,
         status: document.getElementById("cStatus").value,
@@ -598,7 +1475,10 @@
         spec: document.getElementById("cSpec").value.trim(),
         resp: document.getElementById("cResp").value.trim(),
         prazo: document.getElementById("cPrazo").value.trim(),
-        obs: document.getElementById("cObs").value.trim()
+        obs: document.getElementById("cObs").value.trim(),
+        etiquetas: [...modalEtiquetas],
+        membros: [...modalMembros],
+        checklist: modalChecklist.map(x => ({ ...x }))
       };
       if (idExist) {
         const idx = cards.findIndex(x => x.id === idExist);
@@ -607,16 +1487,20 @@
         cards.push(obj);
       }
       document.getElementById("modalCard").hidden = true;
+      activeBoardId = bId;
+      localStorage.setItem(ACTIVE_BOARD_KEY, activeBoardId);
+      renderWorkspaceBar();
       renderBoard();
       await salvarCardNuvem(obj);
     });
 
     document.getElementById("btnExcluir").onclick = async () => {
       const id = document.getElementById("cId").value;
-      if (!id || !confirm("Excluir esta demanda do Kanban?")) return;
+      if (!id || !confirm("Excluir este cartão do quadro?")) return;
       cards = cards.filter(c => c.id !== id);
       localStorage.setItem(LOCAL_KEY, JSON.stringify(cards));
       document.getElementById("modalCard").hidden = true;
+      renderWorkspaceBar();
       renderBoard();
       if (sb && navigator.onLine) {
         await sb.from("nucom_kanban").delete().eq("id", id);
@@ -624,15 +1508,19 @@
     };
 
     document.getElementById("btnExportar").onclick = () => {
-      const head = ["ID;Fila;Complexidade;Titulo;Categoria;Etapa;Fornecedor;Especificacoes;Responsavel;Prazo;Observacoes"];
-      const rows = [...cards].sort(ordenarFila).map(c =>
-        [c.id, c.fila, c.complexidade, c.titulo, c.cat, statusNome(c.status), c.fornecedor, c.spec, c.resp, c.prazo, c.obs]
-          .map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(";")
-      );
+      const head = ["ID;Quadro;Fila;Complexidade;Titulo;Categoria;Lista;Etiquetas;Membros;Checklist;Fornecedor;Especificacoes;Responsavel;Prazo;Observacoes"];
+      const rows = [...cards].sort(ordenarFila).map(c => {
+        const etqs = (c.etiquetas || []).map(id => getEtiqueta(id)?.nome).filter(Boolean).join(", ");
+        const mems = (c.membros || []).map(id => getMembro(id)?.nome).filter(Boolean).join(", ");
+        const chks = c.checklist || [];
+        const chkTxt = chks.length ? `${chks.filter(i => i.ok).length}/${chks.length}` : "";
+        return [c.id, quadroNome(c.boardId), c.fila, c.complexidade, c.titulo, c.cat, statusNome(c.status, c.boardId), etqs, mems, chkTxt, c.fornecedor, c.spec, c.resp, c.prazo, c.obs]
+          .map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(";");
+      });
       const blob = new Blob(["\uFEFF" + head.concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "kanban-nucom-retiro-2027-v2.csv";
+      a.download = "workspace-kanban-retiro-2027-v5.csv";
       a.click();
     };
 
@@ -658,7 +1546,9 @@
       iniciarSupabase();
     });
 
+    renderWorkspaceBar();
     renderPills();
+    renderFiltrosAux();
     renderBoard();
   </script>
 </body>
