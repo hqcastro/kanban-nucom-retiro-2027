@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Workspace &amp; Kanban NUCOM v9 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Workspace &amp; Kanban NUCOM v10 — Retiro Espiritual 2027 (IBCT)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -180,6 +180,8 @@
     .chk-handle { color: #94a3b8; font-weight: 800; cursor: grab; user-select: none; font-size: 14px; line-height: 1; padding: 0 2px; }
     .fin-box { border: 1px solid var(--bd); border-radius: 9px; padding: 11px; background: #f8fafc; margin-top: 10px; margin-bottom: 10px; }
     .fin-box h4 { margin: 0 0 8px; font-size: 12.5px; color: var(--pr); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .fb-tes-ok { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .tes-send-bar { margin-top: 10px; padding: 8px 10px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
     .cnpj-pill { display: inline-flex; align-items: center; gap: 6px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; }
     .orc-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
     .orc-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff; border: 1px solid var(--bd); border-radius: 7px; padding: 5px 8px; font-size: 12px; }
@@ -264,7 +266,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v9</strong> (01/12/2026 · <code>kanban-nucom-retiro-2027-v9</code>)</div>
+    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v10</strong> (01/12/2026 · <code>kanban-nucom-retiro-2027-v10</code>)</div>
     <div>Múltiplos Quadros · Time, Fornecedores, Etiquetas &amp; Checklists · Supabase <code>nucom_kanban</code></div>
   </footer>
 
@@ -440,6 +442,16 @@
               </label>
             </div>
             <div id="cNfPdfList" class="orc-list"></div>
+          </div>
+          <div class="tes-send-bar">
+            <div style="font-size:11.5px;color:#166534;">
+              <div id="cNfTesStatus"><strong>Tesouraria:</strong> ainda não enviada pelo Kanban.</div>
+              <div style="margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span>WhatsApp Tesouraria (Inscrições):</span>
+                <input id="cTesWa" type="text" placeholder="(61) 99999-9999" style="width:140px;padding:3px 6px;font-size:11.5px;border:1px solid #86efac;border-radius:6px;background:#fff;">
+              </div>
+            </div>
+            <button type="button" id="btnEnviarNfTesouraria" class="btn-xs" style="background:#16a34a;color:#fff;border-color:#15803d;padding:6px 10px;">📲 Enviar NF p/ Tesouraria (WhatsApp + Hub)</button>
           </div>
         </div>
         <div class="modal-btns">
@@ -759,6 +771,7 @@
     let modalChecklist = [];
     let modalOrcamentos = [];
     let modalNfPdfs = [];
+    let tesourariaInfo = { wa: localStorage.getItem("nucom_kanban_tes_wa") || "", email: "" };
     let chkDragIdx = null;
     let modalQMembros = [];
 
@@ -813,7 +826,7 @@
         checklist: Array.isArray(c.checklist) ? c.checklist : (def.checklist ? def.checklist.map(x => ({ ...x })) : []),
         orcamentos: Array.isArray(c.orcamentos) ? c.orcamentos : [],
         pagamento: (c.pagamento && typeof c.pagamento === "object") ? { pago: !!c.pagamento.pago, valor: c.pagamento.valor || "", data: c.pagamento.data || "", forma: c.pagamento.forma || "PIX" } : { pago: false, valor: "", data: "", forma: "PIX" },
-        notaFiscal: (c.notaFiscal && typeof c.notaFiscal === "object") ? { recebida: !!c.notaFiscal.recebida, numero: c.notaFiscal.numero || "", data: c.notaFiscal.data || "", obs: c.notaFiscal.obs || "", pdfs: Array.isArray(c.notaFiscal.pdfs) ? c.notaFiscal.pdfs : [] } : { recebida: false, numero: "", data: "", obs: "", pdfs: [] }
+        notaFiscal: (c.notaFiscal && typeof c.notaFiscal === "object") ? { recebida: !!c.notaFiscal.recebida, numero: c.notaFiscal.numero || "", data: c.notaFiscal.data || "", obs: c.notaFiscal.obs || "", pdfs: Array.isArray(c.notaFiscal.pdfs) ? c.notaFiscal.pdfs : [], enviadaTesouraria: !!c.notaFiscal.enviadaTesouraria, enviadaEm: c.notaFiscal.enviadaEm || "", enviadaPor: c.notaFiscal.enviadaPor || "" } : { recebida: false, numero: "", data: "", obs: "", pdfs: [], enviadaTesouraria: false, enviadaEm: "", enviadaPor: "" }
       };
     }
 
@@ -1135,6 +1148,7 @@
                         ${(c.orcamentos && c.orcamentos.length) ? `<span class="f-badge fb-orc">📄 ${c.orcamentos.length} Orç.</span>` : ""}
                         ${(c.pagamento && c.pagamento.pago) ? `<span class="f-badge fb-pago">💰 Pago${c.pagamento.valor ? " R$ " + esc(c.pagamento.valor) : ""} (${esc(c.pagamento.forma || "PIX")})</span>` : ""}
                         ${(c.notaFiscal && c.notaFiscal.recebida) ? `<span class="f-badge fb-nf-ok">🧾 NF OK${c.notaFiscal.numero ? " · " + esc(c.notaFiscal.numero) : ""}${(c.notaFiscal.pdfs && c.notaFiscal.pdfs.length) ? " · 📎 " + c.notaFiscal.pdfs.length : ""}</span>` : ((c.notaFiscal && c.notaFiscal.pdfs && c.notaFiscal.pdfs.length) ? `<span class="f-badge fb-nf-ok">🧾 NF PDF (${c.notaFiscal.pdfs.length})</span>` : ((c.pagamento && c.pagamento.pago) ? `<span class="f-badge fb-nf-pend">🧾 Aguard. NF</span>` : ""))}
+                        ${(c.notaFiscal && c.notaFiscal.enviadaTesouraria) ? `<span class="f-badge fb-tes-ok" title="Enviada em ${esc((c.notaFiscal.enviadaEm || "").slice(0, 10))}">📲 Tesouraria OK</span>` : ""}
                       </div>
                     ` : ""}
                     ${c.obs ? `<div style="font-size:11.2px;color:#475569;margin-bottom:7px;">${esc(c.obs)}</div>` : ""}
@@ -1238,6 +1252,13 @@
         return;
       }
       try {
+        try {
+          const { data: tesRow } = await sb.from("config").select("dados").eq("id", "tesouraria").maybeSingle();
+          if (tesRow && tesRow.dados) {
+            tesourariaInfo = { wa: tesRow.dados.wa || tesourariaInfo.wa || "", email: tesRow.dados.email || "" };
+            if (tesourariaInfo.wa) localStorage.setItem("nucom_kanban_tes_wa", tesourariaInfo.wa);
+          }
+        } catch (_) {}
         const { data, error } = await sb.from("nucom_kanban").select("id, dados").order("id");
         if (error) {
           mostrarErroTabela(error);
@@ -1691,6 +1712,10 @@
         document.getElementById("cNfNumero").value = nf.numero || "";
         document.getElementById("cNfData").value = nf.data || "";
         document.getElementById("cNfObs").value = nf.obs || "";
+        document.getElementById("cTesWa").value = tesourariaInfo.wa || "";
+        document.getElementById("cNfTesStatus").innerHTML = nf.enviadaTesouraria
+          ? `<strong>✅ Enviada à Tesouraria</strong> em ${new Date(nf.enviadaEm).toLocaleString("pt-BR")} por ${esc(nf.enviadaPor || "Equipe")} (visível no Hub Financeiro)`
+          : `<strong>Tesouraria:</strong> ainda não enviada pelo Kanban.`;
         modalNfPdfs = (nf.pdfs || []).map(x => ({ ...x }));
         btnEx.hidden = false;
       } else {
@@ -1715,6 +1740,8 @@
         document.getElementById("cNfNumero").value = "";
         document.getElementById("cNfData").value = "";
         document.getElementById("cNfObs").value = "";
+        document.getElementById("cTesWa").value = tesourariaInfo.wa || "";
+        document.getElementById("cNfTesStatus").innerHTML = `<strong>Tesouraria:</strong> ainda não enviada pelo Kanban.`;
         modalNfPdfs = [];
         btnEx.hidden = true;
       }
@@ -2218,7 +2245,10 @@
           numero: document.getElementById("cNfNumero").value.trim(),
           data: document.getElementById("cNfData").value,
           obs: document.getElementById("cNfObs").value.trim(),
-          pdfs: modalNfPdfs.map(x => ({ ...x }))
+          pdfs: modalNfPdfs.map(x => ({ ...x })),
+          enviadaTesouraria: idExist ? !!(cards.find(x => x.id === idExist)?.notaFiscal?.enviadaTesouraria) : false,
+          enviadaEm: idExist ? (cards.find(x => x.id === idExist)?.notaFiscal?.enviadaEm || "") : "",
+          enviadaPor: idExist ? (cards.find(x => x.id === idExist)?.notaFiscal?.enviadaPor || "") : ""
         }
       };
       if (idExist) {
@@ -2234,6 +2264,83 @@
       renderBoard();
       await salvarCardNuvem(obj);
     });
+
+    document.getElementById("btnEnviarNfTesouraria").onclick = async () => {
+      const waRaw = document.getElementById("cTesWa").value.trim();
+      const waDigits = waRaw.replace(/\D/g, "");
+      if (waDigits.length < 10) {
+        return alert("Informe o WhatsApp da Tesouraria (DDD + número) para enviar a mensagem.");
+      }
+      tesourariaInfo.wa = waRaw;
+      localStorage.setItem("nucom_kanban_tes_wa", waRaw);
+
+      if (!document.getElementById("cNfRecebida").checked) {
+        document.getElementById("cNfRecebida").checked = true;
+      }
+
+      const idExist = document.getElementById("cId").value;
+      const bId = document.getElementById("cBoard").value;
+      const nowIso = new Date().toISOString();
+      const obj = {
+        id: idExist || ("N_" + Date.now().toString(36)),
+        boardId: bId,
+        titulo: document.getElementById("cTitulo").value.trim() || "(Sem título)",
+        cat: document.getElementById("cCat").value,
+        status: document.getElementById("cStatus").value,
+        fila: Number(document.getElementById("cFila").value || 1),
+        complexidade: document.getElementById("cCpx").value,
+        fornecedorId: document.getElementById("cFornId").value,
+        fornecedor: document.getElementById("cForn").value.trim(),
+        spec: document.getElementById("cSpec").value.trim(),
+        resp: document.getElementById("cResp").value.trim(),
+        prazo: document.getElementById("cPrazo").value.trim(),
+        obs: document.getElementById("cObs").value.trim(),
+        etiquetas: [...modalEtiquetas],
+        membros: [...modalMembros],
+        checklist: modalChecklist.map(x => ({ ...x })),
+        orcamentos: modalOrcamentos.map(x => ({ ...x })),
+        pagamento: {
+          pago: document.getElementById("cPago").checked,
+          valor: document.getElementById("cPagoValor").value.trim(),
+          data: document.getElementById("cPagoData").value,
+          forma: document.getElementById("cPagoForma").value
+        },
+        notaFiscal: {
+          recebida: true,
+          numero: document.getElementById("cNfNumero").value.trim(),
+          data: document.getElementById("cNfData").value,
+          obs: document.getElementById("cNfObs").value.trim(),
+          pdfs: modalNfPdfs.map(x => ({ ...x })),
+          enviadaTesouraria: true,
+          enviadaEm: nowIso,
+          enviadaPor: operador || "Equipe"
+        }
+      };
+
+      document.getElementById("cId").value = obj.id;
+      const idx = cards.findIndex(x => x.id === obj.id);
+      if (idx >= 0) cards[idx] = obj;
+      else cards.push(obj);
+
+      document.getElementById("cNfTesStatus").innerHTML = `<strong>✅ Enviada à Tesouraria</strong> em ${new Date(nowIso).toLocaleString("pt-BR")} por ${esc(obj.notaFiscal.enviadaPor)} (salvo no Hub Financeiro)`;
+      renderWorkspaceBar();
+      renderBoard();
+      await salvarCardNuvem(obj);
+
+      const waNum = waDigits.startsWith("55") ? waDigits : "55" + waDigits;
+      const msg = [
+        `🧾 *NOTA FISCAL — RETIRO ESPIRITUAL 2027 (IBCT)*`,
+        `📌 *Demanda:* ${obj.titulo}`,
+        `🏢 *Fornecedor:* ${obj.fornecedor || "-"}`,
+        `💰 *Pagamento:* ${obj.pagamento.pago ? "Pago" : "Pendente"}${obj.pagamento.valor ? " · R$ " + obj.pagamento.valor : ""} (${obj.pagamento.forma || "PIX"}${obj.pagamento.data ? " em " + obj.pagamento.data : ""})`,
+        `🧾 *NF Nº:* ${obj.notaFiscal.numero || "Ver PDF no Hub"} | *Data NF:* ${obj.notaFiscal.data || "-"}`,
+        `🏛 *CNPJ IBCT:* 00.108.613/0001-47`,
+        `📎 *PDFs da NF:* ${modalNfPdfs.length} arquivo(s) já salvos no *Hub Financeiro / Kanban* para consulta permanente.`
+      ].join("\n");
+      const url = `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
+      const win = window.open(url, "_blank", "noopener");
+      if (!win) window.location.href = url;
+    };
 
     document.getElementById("btnExcluir").onclick = async () => {
       const id = document.getElementById("cId").value;
@@ -2264,7 +2371,7 @@
       const blob = new Blob(["\uFEFF" + head.concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "workspace-kanban-retiro-2027-v9.csv";
+      a.download = "workspace-kanban-retiro-2027-v10.csv";
       a.click();
     };
 
