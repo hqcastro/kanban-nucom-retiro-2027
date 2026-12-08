@@ -266,7 +266,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v10</strong> (01/12/2026 · <code>kanban-nucom-retiro-2027-v10</code>)</div>
+    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v14</strong> (07/12/2026 · <code>kanban-nucom-retiro-2027-v14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div>Múltiplos Quadros · Time, Fornecedores, Etiquetas &amp; Checklists · Supabase <code>nucom_kanban</code></div>
   </footer>
 
@@ -452,6 +452,7 @@
               </div>
             </div>
             <button type="button" id="btnEnviarNfTesouraria" class="btn-xs" style="background:#16a34a;color:#fff;border-color:#15803d;padding:6px 10px;">📲 Enviar NF p/ Tesouraria (WhatsApp + Hub)</button>
+            <button type="button" id="btnEnviarNfEmail" class="btn-xs" style="background:#1e3a5f;color:#fff;border-color:#1e3a5f;padding:6px 10px;">✉ Enviar NF p/ Tesouraria (Gmail)</button>
           </div>
         </div>
         <div class="modal-btns">
@@ -649,6 +650,7 @@
 
     const DEFAULT_EQUIPE = [
       { id: "m_sec", nome: "Secretaria IBCT (Aldila)", papel: "Interlocutora / Check-in", email: "ibcentral@gmail.com", cor: "#1e3a5f", ativo: true },
+      { id: "m_tes", nome: "Tesouraria IBCT", papel: "Tesouraria / Notas Fiscais", email: "ibcttesouraria@gmail.com", cor: "#15803d", ativo: true },
       { id: "m_nucom", nome: "Equipe NUCOM", papel: "Comunicação & Artes", email: "", cor: "#7c3aed", ativo: true },
       { id: "m_coord", nome: "Coordenação (Mauro & Deuzinha)", papel: "Coordenação Geral", email: "hqcastro@gmail.com", cor: "#0d9488", ativo: true },
       { id: "m_cross", nome: "Ministério CROSS (Pr. David & Kamila)", papel: "Infantil (0–11)", email: "", cor: "#d97706", ativo: true },
@@ -720,7 +722,7 @@
     const CPX_PESO = { "Alta": 1, "Média": 2, "Baixa": 3 };
 
     const SEED_CARDS = [
-      { id: "N01", boardId: "q_nucom", fila: 1, complexidade: "Alta", fornecedorId: "f_malharia", fornecedor: "Malharia Extravagante (Bruno)", titulo: "Arte das Camisetas", cat: "Impressos & Kits", status: "a_fazer", spec: "Tema CRÊ SER · Estampa frente/costas (tamanhos P ao GG + infantil)", resp: "NUCOM", prazo: "Prioridade 1", obs: "Ref. 2026: RETIRO26-CAMISETA.pdf / CAMISETA-01..03.png", etiquetas: ["e_urgente", "e_identidade"], membros: ["m_nucom", "m_sec"], checklist: [{ t: "Definir arte frente e costas", ok: false }, { t: "Enviar prévia p/ Secretaria c/c Coord.", ok: false }, { t: "Fechar arquivo p/ Malharia", ok: false }] },
+      { id: "N01", boardId: "q_nucom", fila: 1, complexidade: "Alta", fornecedorId: "f_malharia", fornecedor: "Malharia Extravagante (Bruno)", titulo: "Arte das Camisetas", cat: "Impressos & Kits", status: "a_fazer", spec: "Tema CRÊ SER · Estampa frente/costas (tamanhos P ao GG + infantil) · Valor malharia: R$ 35,00", resp: "NUCOM", prazo: "Prioridade 1", obs: "Ref. 2026: RETIRO26-CAMISETA.pdf / CAMISETA-01..03.png", etiquetas: ["e_urgente", "e_identidade"], membros: ["m_nucom", "m_sec"], checklist: [{ t: "Definir arte frente e costas", ok: false }, { t: "Enviar prévia p/ Secretaria c/c Coord.", ok: false }, { t: "Fechar arquivo p/ Malharia", ok: false }] },
       { id: "N02", boardId: "q_nucom", fila: 2, complexidade: "Alta", fornecedorId: "f_sacochila", fornecedor: "Fornecedor Sacochila", titulo: "Arte Mochila / Sacochila Algodão Cru", cat: "Impressos & Kits", status: "a_fazer", spec: "25cm × 30cm · Algodão cru (Kit participante)", resp: "NUCOM", prazo: "Prioridade 1", obs: "Ref. 2026: RETIRO26-SACOCHILA-25CMX30CM.pdf", etiquetas: ["e_identidade"], membros: ["m_nucom"], checklist: [{ t: "Adaptar arte 25x30cm", ok: false }, { t: "Aprovar com Secretaria/Coord.", ok: false }] },
       { id: "N21", boardId: "q_nucom", fila: 3, complexidade: "Média", fornecedorId: "f_pulseiras", fornecedor: "Sistema Retiro → Gráfica Pulseiras", titulo: "Identidade Visual / Arte-base das Pulseiras (para o Sistema)", cat: "Impressos & Kits", status: "a_fazer", spec: "Arte limpa (sem QR Code) com identidade CRÊ SER para o sistema gerar o layout personalizado e os lotes da gráfica", resp: "NUCOM / Sistema", prazo: "Prioridade 1", obs: "O sistema já recebe a arte-base e exporta os lotes com QR Code p/ a gráfica", etiquetas: ["e_urgente", "e_identidade"], membros: ["m_nucom", "m_coord"], checklist: [{ t: "Criar faixa-base sem QR Code", ok: false }, { t: "Testar encaixe no Sistema", ok: false }] },
       { id: "N07", boardId: "q_nucom", fila: 4, complexidade: "Alta", fornecedorId: "f_maisgrafica", fornecedor: "Mais Gráfica", titulo: "Banner / Backdrop Central do Palco", cat: "Banners & Sublimação", status: "a_fazer", spec: "4,00m × 2,00m · Definir Lona fosca ou Tecido Sublimado (ilhos/bainha)", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-BACKDROPCENTRAL-4MX2M.pdf", etiquetas: ["e_identidade", "e_grafica"], membros: ["m_nucom"], checklist: [{ t: "Confirmar lona ou sublimação", ok: false }, { t: "Fechar arte 4,00x2,00m em alta", ok: false }] },
@@ -771,7 +773,12 @@
     let modalChecklist = [];
     let modalOrcamentos = [];
     let modalNfPdfs = [];
-    let tesourariaInfo = { wa: localStorage.getItem("nucom_kanban_tes_wa") || "", email: "" };
+    const TES_DEF_EMAIL = "ibcttesouraria@gmail.com";
+    const fmtEmailTes = e => {
+      const s = String(e || "").trim() || TES_DEF_EMAIL;
+      return /^ibcttesouraria@gmail\.com$/i.test(s) ? "Tesouraria IBCT <ibcttesouraria@gmail.com>" : s;
+    };
+    let tesourariaInfo = { wa: localStorage.getItem("nucom_kanban_tes_wa") || "", email: TES_DEF_EMAIL };
     let chkDragIdx = null;
     let modalQMembros = [];
 
@@ -1253,9 +1260,13 @@
       }
       try {
         try {
+          const { data: epRow } = await sb.from("config").select("dados").eq("id", "eco_cache_epoch").maybeSingle();
+          if (epRow && epRow.dados && epRow.dados.epoch) {
+            await verificarEcoCacheEpochKanban(epRow.dados.epoch);
+          }
           const { data: tesRow } = await sb.from("config").select("dados").eq("id", "tesouraria").maybeSingle();
           if (tesRow && tesRow.dados) {
-            tesourariaInfo = { wa: tesRow.dados.wa || tesourariaInfo.wa || "", email: tesRow.dados.email || "" };
+            tesourariaInfo = { wa: tesRow.dados.wa || tesourariaInfo.wa || "", email: String(tesRow.dados.email || "").trim() || TES_DEF_EMAIL };
             if (tesourariaInfo.wa) localStorage.setItem("nucom_kanban_tes_wa", tesourariaInfo.wa);
           }
         } catch (_) {}
@@ -2342,6 +2353,36 @@
       if (!win) window.location.href = url;
     };
 
+    document.getElementById("btnEnviarNfEmail").onclick = () => {
+      const titulo = document.getElementById("cTitulo").value.trim() || "Demanda Retiro 2027";
+      const fornecedor = document.getElementById("cFornecedor").value.trim() || "-";
+      const pago = document.getElementById("cPago").checked;
+      const valor = document.getElementById("cValor").value.trim() || "-";
+      const forma = document.getElementById("cForma").value || "PIX";
+      const dataPg = document.getElementById("cDataPag").value || "-";
+      const nfNum = document.getElementById("cNfNum").value.trim() || "Ver PDF no Hub/anexo";
+      const nfData = document.getElementById("cNfData").value || "-";
+      const nfObs = document.getElementById("cNfObs").value.trim() || "-";
+      const dest = fmtEmailTes(tesourariaInfo.email);
+      const assunto = `[Retiro 2027 · NF] ${titulo} — ${fornecedor}`;
+      const corpo = [
+        "Paz do Senhor, Tesouraria IBCT!",
+        "",
+        "Segue o registro de Nota Fiscal do Retiro Espiritual 2027 (CRÊ SER):",
+        "",
+        `• Demanda: ${titulo}`,
+        `• Fornecedor: ${fornecedor}`,
+        `• Situação do Pagamento: ${pago ? "Pago" : "Pendente"} | Valor: R$ ${valor} (${forma} em ${dataPg})`,
+        `• Nota Fiscal Nº: ${nfNum} | Data da NF: ${nfData}`,
+        `• CNPJ IBCT: 00.108.613/0001-47`,
+        `• Observações: ${nfObs}`,
+        `• PDFs anexados no cartão/Hub: ${modalNfPdfs.length} arquivo(s)`,
+        "",
+        "(Caso deseje, baixe o PDF da NF no cartão do Kanban/Hub Financeiro e anexe a este e-mail antes de enviar.)"
+      ].join("\n");
+      abrirGmail(dest, "", assunto, corpo);
+    };
+
     document.getElementById("btnExcluir").onclick = async () => {
       const id = document.getElementById("cId").value;
       if (!id || !confirm("Excluir este cartão do quadro?")) return;
@@ -2397,10 +2438,34 @@
       iniciarSupabase();
     });
 
+    document.getElementById("btnLimparCache").onclick = () => {
+      if (!confirm("Limpar cache local deste navegador e encerrar sessão?\n\nOs cartões e quadros salvos na nuvem permanecem intactos.")) return;
+      [LOCAL_KEY, LOCAL_CFG_KEY, ACTIVE_BOARD_KEY, "nucom_kanban_tes_wa"].forEach(k => localStorage.removeItem(k));
+      [AUTH_KEY, OP_KEY].forEach(k => sessionStorage.removeItem(k));
+      location.reload();
+    };
+
     renderWorkspaceBar();
     renderPills();
     renderFiltrosAux();
     renderBoard();
+
+    async function verificarEcoCacheEpochKanban(serverEpoch) {
+      if (!serverEpoch) return;
+      try {
+        const prev = localStorage.getItem("r27_eco_cache_epoch");
+        if (!prev) { localStorage.setItem("r27_eco_cache_epoch", String(serverEpoch)); return; }
+        if (Number(prev) < Number(serverEpoch)) {
+          localStorage.clear();
+          sessionStorage.clear();
+          localStorage.setItem("r27_eco_cache_epoch", String(serverEpoch));
+          if ("caches" in window) {
+            try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (_) {}
+          }
+          location.reload();
+        }
+      } catch (_) {}
+    }
   </script>
 </body>
 </html>
