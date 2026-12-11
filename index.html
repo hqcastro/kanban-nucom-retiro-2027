@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Workspace &amp; Kanban NUCOM v10 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Workspace &amp; Kanban NUCOM v16 — Retiro Espiritual 2027 (IBCT)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -143,9 +143,23 @@
     .chk-add-row { display: flex; gap: 6px; }
     .chk-add-row input { flex: 1; }
 
-    .forn-card { border: 1px solid var(--bd); border-radius: 9px; padding: 10px; margin-bottom: 8px; background: #f8fafc; }
-    .forn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 7px; }
+    .forn-card { border: 1px solid var(--bd); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
+    .forn-card-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 9px; padding-bottom: 7px; border-bottom: 1px dashed #cbd5e1; flex-wrap: wrap; }
+    .forn-card-title { font-size: 13px; font-weight: 800; color: var(--pr); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .forn-ramo-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e0e7ff; color: #3730a3; }
+    .forn-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 780px) { .forn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .forn-grid { grid-template-columns: 1fr; } }
+    .forn-field { display: flex; flex-direction: column; gap: 3px; }
+    .forn-field label { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; color: #475569; }
+    .forn-field.span2 { grid-column: span 2; }
+    @media (max-width: 480px) { .forn-field.span2 { grid-column: span 1; } }
     .forn-grid input, .forn-grid select { padding: 6px 8px; border: 1px solid var(--bd); border-radius: 6px; font: inherit; font-size: 12.5px; width: 100%; background: #fff; }
+    .forn-srv-row { display: flex; gap: 6px; align-items: center; }
+    .forn-srv-row select { flex: 1; }
+    .forn-srv-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+    .forn-srv-chip { display: inline-flex; align-items: center; gap: 5px; background: #fff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 999px; padding: 2px 8px; font-size: 11.2px; font-weight: 600; }
+    .forn-srv-chip button { border: none; background: transparent; color: #dc2626; font-weight: 800; cursor: pointer; padding: 0 2px; font-size: 12px; line-height: 1; }
     .forn-preview { font-size: 11.8px; color: #1e3a5f; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 7px; padding: 7px 9px; margin-top: 6px; }
 
     .lbl-mgr-row { display: grid; grid-template-columns: 36px 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
@@ -275,7 +289,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v15</strong> (10/12/2026 · <code>kanban-nucom-retiro-2027-v15</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v16</strong> (10/12/2026 · <code>kanban-nucom-retiro-2027-v16</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div>Múltiplos Quadros · Time, Fornecedores, Etiquetas &amp; Checklists · Supabase <code>nucom_kanban</code></div>
   </footer>
 
@@ -608,30 +622,65 @@
 
     <!-- Modal Fornecedores da Área de Trabalho -->
   <div id="modalFornecedores" class="modal-bg" hidden>
-    <div class="modal" style="max-width:780px;">
-      <h2>Cadastro de Fornecedores — Retiro 2027</h2>
-      <p style="font-size:12.5px;color:var(--mu);margin-top:0;">Cadastre malharias, gráficas, lojas de decoração, aluguel de itens para eventos, informática e parceiros com o contato responsável pela demanda.</p>
+    <div class="modal" style="max-width:940px;">
+      <h2>🏢 Cadastro de Fornecedores — Retiro 2027</h2>
+      <p style="font-size:12.5px;color:var(--mu);margin-top:0;">Cadastre e gerencie fornecedores com colunas identificadas e <strong>lista suspensa de serviços a demandar</strong> filtrada automaticamente pelo tipo/ramo selecionado.</p>
+      <div class="team-toolbar" style="margin-bottom:10px;">
+        <input id="fornBusca" type="search" placeholder="🔍 Filtrar fornecedor por nome, responsável ou serviço...">
+        <select id="fornFiltroRamo">
+          <option value="Todos">Todos os tipos / ramos</option>
+        </select>
+      </div>
       <div id="fornMgrList"></div>
-      <div style="border-top:2px solid var(--bd);padding-top:12px;margin-top:12px;">
-        <label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:8px;color:var(--pr);">+ Cadastrar Novo Fornecedor</label>
+      <div style="border-top:2px solid var(--bd);padding-top:12px;margin-top:14px;">
+        <label style="font-size:13px;font-weight:800;display:block;margin-bottom:8px;color:var(--pr);">+ Cadastrar Novo Fornecedor</label>
         <div class="forn-grid">
-          <input id="nfNome" type="text" placeholder="Nome do fornecedor *">
-          <select id="nfRamo">
-            <option value="Gráfica">Gráfica</option>
-            <option value="Malharia">Malharia</option>
-            <option value="Loja de Decoração">Loja de Decoração</option>
-            <option value="Aluguel de Itens p/ Eventos">Aluguel de Itens p/ Eventos</option>
-            <option value="Loja de Informática">Loja de Informática</option>
-            <option value="Sublimação / Comunicação Visual">Sublimação / Comunicação Visual</option>
-            <option value="Brindes / Outros">Brindes / Outros</option>
-          </select>
-          <input id="nfResp" type="text" placeholder="Responsável pela demanda">
-          <input id="nfTel" type="text" placeholder="Telefone / WhatsApp">
-          <input id="nfSite" type="text" placeholder="Site (https://...)">
-          <input id="nfEnd" type="text" placeholder="Endereço">
-          <input id="nfRedes" type="text" placeholder="Mídias sociais (@instagram...)">
+          <div class="forn-field">
+            <label for="nfNome">Nome do Fornecedor *</label>
+            <input id="nfNome" type="text" placeholder="Ex.: Mais Gráfica">
+          </div>
+          <div class="forn-field">
+            <label for="nfRamo">Tipo / Ramo *</label>
+            <select id="nfRamo">
+              <option value="Gráfica">Gráfica</option>
+              <option value="Malharia">Malharia</option>
+              <option value="Sublimação / Comunicação Visual">Sublimação / Comunicação Visual</option>
+              <option value="Loja de Decoração">Loja de Decoração</option>
+              <option value="Aluguel de Itens p/ Eventos">Aluguel de Itens p/ Eventos</option>
+              <option value="Loja de Informática">Loja de Informática</option>
+              <option value="Brindes / Outros">Brindes / Outros</option>
+            </select>
+          </div>
+          <div class="forn-field span2">
+            <label for="nfServSelect">Serviços a Demandar (conforme Tipo/Ramo)</label>
+            <div class="forn-srv-row">
+              <select id="nfServSelect"></select>
+              <button type="button" id="btnNfAddServ" class="btn-xs" style="background:#e0f2fe;border-color:#7dd3fc;color:#0369a1;white-space:nowrap;">+ Incluir</button>
+            </div>
+            <div id="nfServChips" class="forn-srv-chips"></div>
+          </div>
+          <div class="forn-field">
+            <label for="nfResp">Responsável pela Demanda</label>
+            <input id="nfResp" type="text" placeholder="Nome do contato">
+          </div>
+          <div class="forn-field">
+            <label for="nfTel">Telefone / WhatsApp</label>
+            <input id="nfTel" type="text" placeholder="(61) 99999-9999">
+          </div>
+          <div class="forn-field">
+            <label for="nfSite">Site (URL)</label>
+            <input id="nfSite" type="text" placeholder="https://...">
+          </div>
+          <div class="forn-field">
+            <label for="nfEnd">Endereço</label>
+            <input id="nfEnd" type="text" placeholder="Cidade / Quadra / Endereço">
+          </div>
+          <div class="forn-field">
+            <label for="nfRedes">Mídias Sociais</label>
+            <input id="nfRedes" type="text" placeholder="@instagram">
+          </div>
         </div>
-        <div style="margin-top:8px;text-align:right;">
+        <div style="margin-top:10px;text-align:right;">
           <button type="button" id="btnAddForn" class="btn btn-primary">+ Adicionar Fornecedor</button>
         </div>
       </div>
@@ -751,22 +800,74 @@
     const CONFIG_ROW_ID = "__BOARD_CONFIG__";
 
     const DEFAULT_FORNECEDORES = [
-      { id: "f_malharia", nome: "Malharia Extravagante", ramo: "Malharia", responsavel: "Bruno", telefone: "", site: "", endereco: "", redes: "" },
-      { id: "f_maisgrafica", nome: "Mais Gráfica", ramo: "Gráfica", responsavel: "Atendimento / Orçamentos", telefone: "", site: "", endereco: "", redes: "" },
-      { id: "f_artefina", nome: "Gráfica Artefina", ramo: "Gráfica", responsavel: "Atendimento Placas", telefone: "", site: "", endereco: "", redes: "" },
-      { id: "f_sacochila", nome: "Fornecedor Sacochila Algodão Cru", ramo: "Brindes / Outros", responsavel: "", telefone: "", site: "", endereco: "", redes: "" },
-      { id: "f_pulseiras", nome: "Gráfica Pulseiras QR Code", ramo: "Gráfica", responsavel: "", telefone: "", site: "", endereco: "", redes: "" }
+      { id: "f_malharia", nome: "Malharia Extravagante", ramo: "Malharia", servicos: ["Camisetas Adulto (P ao GG / Baby Look)", "Camisetas Infantil (CROSS)"], responsavel: "Bruno", telefone: "", site: "", endereco: "", redes: "" },
+      { id: "f_maisgrafica", nome: "Mais Gráfica", ramo: "Gráfica", servicos: ["Banners & Lonas (Backdrop, Boas-Vindas, Auxiliares)", "Placas A3 / Sinalização & Check-in", "Folder / Programa-Folheto (A4 dobrado)"], responsavel: "Atendimento / Orçamentos", telefone: "", site: "", endereco: "", redes: "" },
+      { id: "f_artefina", nome: "Gráfica Artefina", ramo: "Gráfica", servicos: ["Placas de Agradecimento / Homenagem"], responsavel: "Atendimento Placas", telefone: "", site: "", endereco: "", redes: "" },
+      { id: "f_sacochila", nome: "Fornecedor Sacochila Algodão Cru", ramo: "Brindes / Outros", servicos: ["Sacochilas / Mochilas (Algodão Cru)"], responsavel: "", telefone: "", site: "", endereco: "", redes: "" },
+      { id: "f_pulseiras", nome: "Gráfica Pulseiras QR Code", ramo: "Gráfica", servicos: ["Pulseiras de Identificação / QR Code"], responsavel: "", telefone: "", site: "", endereco: "", redes: "" }
     ];
+
+    const DEFAULT_FORN_BY_ID = Object.fromEntries(DEFAULT_FORNECEDORES.map(f => [f.id, f]));
 
     const RAMOS_FORNECEDOR = [
       "Gráfica",
       "Malharia",
+      "Sublimação / Comunicação Visual",
       "Loja de Decoração",
       "Aluguel de Itens p/ Eventos",
       "Loja de Informática",
-      "Sublimação / Comunicação Visual",
       "Brindes / Outros"
     ];
+
+    const SERVICOS_POR_RAMO = {
+      "Gráfica": [
+        "Banners & Lonas (Backdrop, Boas-Vindas, Auxiliares)",
+        "Placas A3 / Sinalização & Check-in",
+        "Folder / Programa-Folheto (A4 dobrado)",
+        "Adesivos & Blocos de Notas (Kits)",
+        "Placas de Agradecimento / Homenagem",
+        "Pulseiras de Identificação / QR Code",
+        "Impressão A4 / Livretos / Certificados"
+      ],
+      "Malharia": [
+        "Camisetas Adulto (P ao GG / Baby Look)",
+        "Camisetas Infantil (CROSS)",
+        "Estamparia / Silk / Sublimação em Malha",
+        "Bonés / Coletes de Equipe"
+      ],
+      "Sublimação / Comunicação Visual": [
+        "Painel Circular / Arco Sublimado (2,0m / 2,5m)",
+        "Capas de Cilindros Sublimados",
+        "Backdrop em Tecido Sublimado",
+        "Espaço Instagramável / Totem",
+        "Faixas & Windbanners"
+      ],
+      "Loja de Decoração": [
+        "Painéis, Arcos & Estruturas de Palco",
+        "Arranjos, Flores & Ambientação",
+        "Iluminação Cênica / Cortinas / Tecidos",
+        "Itens para Espaço Instagramável"
+      ],
+      "Aluguel de Itens p/ Eventos": [
+        "Brinquedos Infláveis (CROSS)",
+        "Mesas, Cadeiras & Toalhas",
+        "Tendas, Sombreiros & Gradil",
+        "Equipamentos de Som, Luz & Projeção",
+        "Freezers, Bebedouros & Apoio Cozinha"
+      ],
+      "Loja de Informática": [
+        "Cabos, Adaptadores & Extensões",
+        "Impressoras, Toners & Papelaria Técnica",
+        "Roteadores, Wi-Fi & Rede",
+        "Tablets / Leitores QR Code (Check-in & Cantina)"
+      ],
+      "Brindes / Outros": [
+        "Sacochilas / Mochilas (Algodão Cru)",
+        "Copos, Garrafas & Canecas Personalizadas",
+        "Crachás, Cordões & Bottons",
+        "Lembrancinhas / Brindes Preletores"
+      ]
+    };
 
     const DEFAULT_EQUIPE = [
       { id: "m_sec", nome: "Secretaria IBCT (Aldila)", papel: "Interlocutora / Check-in", email: "ibcentral@gmail.com", cor: "#1e3a5f", ativo: true },
@@ -944,7 +1045,10 @@
       return {
         workspaceNome: raw.workspaceNome || "Área de Trabalho — Retiro Espiritual 2027 (IBCT)",
         equipe: (Array.isArray(raw.equipe) && raw.equipe.length ? raw.equipe : DEFAULT_EQUIPE).map(m => ({ ...m, ativo: m.ativo !== false })),
-        fornecedores: Array.isArray(raw.fornecedores) && raw.fornecedores.length ? raw.fornecedores : DEFAULT_FORNECEDORES.map(f => ({ ...f })),
+        fornecedores: (Array.isArray(raw.fornecedores) && raw.fornecedores.length ? raw.fornecedores : DEFAULT_FORNECEDORES).map(f => {
+          const df = DEFAULT_FORN_BY_ID[f.id];
+          return { ...f, servicos: Array.isArray(f.servicos) ? f.servicos : (df && Array.isArray(df.servicos) ? [...df.servicos] : []) };
+        }),
         etiquetas: Array.isArray(raw.etiquetas) ? raw.etiquetas : DEFAULT_ETIQUETAS.map(e => ({ ...e })),
         quadros
       };
@@ -1659,8 +1763,10 @@
         box.innerHTML = "";
         return;
       }
+      const srvs = Array.isArray(f.servicos) ? f.servicos : [];
       const partes = [
         `<strong>${esc(f.nome)}</strong> (${esc(f.ramo)})`,
+        srvs.length ? `Serviços: <strong>${esc(srvs.join(", "))}</strong>` : "",
         f.responsavel ? `Resp.: <strong>${esc(f.responsavel)}</strong>` : "",
         f.telefone ? `Tel.: ${esc(f.telefone)}` : "",
         f.site ? `Site: ${esc(f.site)}` : "",
@@ -2147,42 +2253,185 @@
     document.getElementById("btnFecharEquipe").onclick = () => { document.getElementById("modalEquipe").hidden = true; };
 
     // Gerenciador de Fornecedores
+    let nfServicosTemp = [];
+
+    function optionsServicosRamo(ramo, jaSelecionados = []) {
+      const opts = SERVICOS_POR_RAMO[ramo] || SERVICOS_POR_RAMO["Brindes / Outros"] || [];
+      return `<option value="">-- Selecione um serviço (${esc(ramo)}) --</option>` +
+        opts.map(s => `<option value="${esc(s)}" ${jaSelecionados.includes(s) ? "disabled" : ""}>${esc(s)}${jaSelecionados.includes(s) ? " ✓" : ""}</option>`).join("") +
+        `<option value="__OUTRO__">+ Outro serviço (digitar)...</option>`;
+    }
+
+    function renderNfServicos() {
+      const ramo = document.getElementById("nfRamo").value;
+      document.getElementById("nfServSelect").innerHTML = optionsServicosRamo(ramo, nfServicosTemp);
+      const chips = document.getElementById("nfServChips");
+      chips.innerHTML = nfServicosTemp.length
+        ? nfServicosTemp.map((s, idx) => `<span class="forn-srv-chip">${esc(s)} <button type="button" onclick="removerNfServico(${idx})" title="Remover serviço">×</button></span>`).join("")
+        : `<span style="font-size:11px;color:var(--mu);">Nenhum serviço selecionado ainda.</span>`;
+    }
+
+    window.removerNfServico = function(idx) {
+      nfServicosTemp.splice(idx, 1);
+      renderNfServicos();
+    };
+
+    function incluirServicoNovoForm(val) {
+      if (!val) return;
+      if (val === "__OUTRO__") {
+        const custom = prompt("Digite o serviço a demandar:");
+        if (!custom || !custom.trim()) {
+          document.getElementById("nfServSelect").value = "";
+          return;
+        }
+        val = custom.trim();
+      }
+      if (!nfServicosTemp.includes(val)) nfServicosTemp.push(val);
+      renderNfServicos();
+    }
+
+    document.getElementById("nfRamo").addEventListener("change", () => {
+      renderNfServicos();
+    });
+    document.getElementById("nfServSelect").addEventListener("change", e => {
+      incluirServicoNovoForm(e.target.value);
+    });
+    document.getElementById("btnNfAddServ").onclick = () => {
+      incluirServicoNovoForm(document.getElementById("nfServSelect").value);
+    };
+
+    function popularFiltroRamoFornecedores() {
+      const sel = document.getElementById("fornFiltroRamo");
+      if (!sel) return;
+      const atual = sel.value || "Todos";
+      sel.innerHTML = `<option value="Todos">Todos os tipos / ramos</option>` +
+        RAMOS_FORNECEDOR.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("");
+      sel.value = (atual === "Todos" || RAMOS_FORNECEDOR.includes(atual)) ? atual : "Todos";
+    }
+
     window.abrirModalFornecedores = function() {
+      popularFiltroRamoFornecedores();
+      nfServicosTemp = [];
+      renderNfServicos();
       renderMgrFornecedores();
       document.getElementById("modalFornecedores").hidden = false;
     };
 
+    document.getElementById("fornBusca").addEventListener("input", renderMgrFornecedores);
+    document.getElementById("fornFiltroRamo").addEventListener("change", renderMgrFornecedores);
+
     function renderMgrFornecedores() {
       const box = document.getElementById("fornMgrList");
       const lista = boardConfig.fornecedores || [];
-      if (!lista.length) {
-        box.innerHTML = `<p style="color:var(--mu);font-size:13px;">Nenhum fornecedor cadastrado ainda.</p>`;
+      const q = (document.getElementById("fornBusca")?.value || "").trim().toLowerCase();
+      const ramoF = document.getElementById("fornFiltroRamo")?.value || "Todos";
+      const filtrados = lista.map((f, idx) => ({ f, idx })).filter(({ f }) => {
+        if (ramoF !== "Todos" && f.ramo !== ramoF) return false;
+        if (!q) return true;
+        const srvs = (f.servicos || []).join(" ");
+        return [f.nome, f.ramo, f.responsavel, f.telefone, srvs, f.endereco].join(" ").toLowerCase().includes(q);
+      });
+      if (!filtrados.length) {
+        box.innerHTML = `<p style="color:var(--mu);font-size:13px;">Nenhum fornecedor encontrado para o filtro atual.</p>`;
         return;
       }
-      box.innerHTML = lista.map((f, i) => `
+      box.innerHTML = filtrados.map(({ f, idx }) => {
+        const srvs = Array.isArray(f.servicos) ? f.servicos : [];
+        return `
         <div class="forn-card">
+          <div class="forn-card-hdr">
+            <div class="forn-card-title">
+              <span>#${idx + 1} · ${esc(f.nome)}</span>
+              <span class="forn-ramo-badge">${esc(f.ramo)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${f.site ? `<a class="btn-xs" style="text-decoration:none;color:var(--pr);" target="_blank" rel="noopener" href="${esc(f.site.startsWith("http") ? f.site : "https://" + f.site)}">🌐 Abrir Site</a>` : ""}
+              <button type="button" class="btn-xs" style="color:var(--red);" onclick="excluirFornecedor(${idx})">🗑 Excluir</button>
+            </div>
+          </div>
           <div class="forn-grid">
-            <input type="text" value="${esc(f.nome)}" onchange="editarFornecedor(${i}, 'nome', this.value)" placeholder="Nome do fornecedor">
-            <select onchange="editarFornecedor(${i}, 'ramo', this.value)">
-              ${RAMOS_FORNECEDOR.map(r => `<option value="${esc(r)}" ${f.ramo === r ? "selected" : ""}>${esc(r)}</option>`).join("")}
-            </select>
-            <input type="text" value="${esc(f.responsavel || "")}" onchange="editarFornecedor(${i}, 'responsavel', this.value)" placeholder="Pessoa responsável pela demanda">
-            <input type="text" value="${esc(f.telefone || "")}" onchange="editarFornecedor(${i}, 'telefone', this.value)" placeholder="Telefone / WhatsApp">
-            <input type="text" value="${esc(f.site || "")}" onchange="editarFornecedor(${i}, 'site', this.value)" placeholder="Site">
-            <input type="text" value="${esc(f.endereco || "")}" onchange="editarFornecedor(${i}, 'endereco', this.value)" placeholder="Endereço">
-            <input type="text" value="${esc(f.redes || "")}" onchange="editarFornecedor(${i}, 'redes', this.value)" placeholder="Mídias sociais">
-            <div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;">
-              ${f.site ? `<a class="btn-xs" target="_blank" rel="noopener" href="${esc(f.site.startsWith("http") ? f.site : "https://" + f.site)}">Site</a>` : ""}
-              <button type="button" class="btn-xs" style="color:var(--red);" onclick="excluirFornecedor(${i})">Excluir</button>
+            <div class="forn-field">
+              <label>Nome do Fornecedor</label>
+              <input type="text" value="${esc(f.nome)}" onchange="editarFornecedor(${idx}, 'nome', this.value)" placeholder="Nome do fornecedor">
+            </div>
+            <div class="forn-field">
+              <label>Tipo / Ramo</label>
+              <select onchange="editarFornecedor(${idx}, 'ramo', this.value)">
+                ${RAMOS_FORNECEDOR.map(r => `<option value="${esc(r)}" ${f.ramo === r ? "selected" : ""}>${esc(r)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="forn-field span2">
+              <label>Serviços a Demandar (conforme Tipo/Ramo)</label>
+              <div class="forn-srv-row">
+                <select id="fSrvSel_${idx}" onchange="adicionarServicoFornecedor(${idx}, this.value)">
+                  ${optionsServicosRamo(f.ramo, srvs)}
+                </select>
+              </div>
+              <div class="forn-srv-chips">
+                ${srvs.length
+                  ? srvs.map((s, si) => `<span class="forn-srv-chip">${esc(s)} <button type="button" onclick="removerServicoFornecedor(${idx}, ${si})" title="Remover serviço">×</button></span>`).join("")
+                  : `<span style="font-size:11px;color:var(--mu);">Selecione na lista suspensa acima para vincular serviços.</span>`}
+              </div>
+            </div>
+            <div class="forn-field">
+              <label>Responsável pela Demanda</label>
+              <input type="text" value="${esc(f.responsavel || "")}" onchange="editarFornecedor(${idx}, 'responsavel', this.value)" placeholder="Pessoa responsável">
+            </div>
+            <div class="forn-field">
+              <label>Telefone / WhatsApp</label>
+              <input type="text" value="${esc(f.telefone || "")}" onchange="editarFornecedor(${idx}, 'telefone', this.value)" placeholder="(61) 99999-9999">
+            </div>
+            <div class="forn-field">
+              <label>Site (URL)</label>
+              <input type="text" value="${esc(f.site || "")}" onchange="editarFornecedor(${idx}, 'site', this.value)" placeholder="https://...">
+            </div>
+            <div class="forn-field">
+              <label>Endereço</label>
+              <input type="text" value="${esc(f.endereco || "")}" onchange="editarFornecedor(${idx}, 'endereco', this.value)" placeholder="Endereço">
+            </div>
+            <div class="forn-field">
+              <label>Mídias Sociais</label>
+              <input type="text" value="${esc(f.redes || "")}" onchange="editarFornecedor(${idx}, 'redes', this.value)" placeholder="@instagram">
             </div>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
+
+    window.adicionarServicoFornecedor = async function(idx, val) {
+      if (!val) return;
+      if (val === "__OUTRO__") {
+        const custom = prompt("Digite o serviço a demandar:");
+        if (!custom || !custom.trim()) {
+          renderMgrFornecedores();
+          return;
+        }
+        val = custom.trim();
+      }
+      const f = boardConfig.fornecedores[idx];
+      if (!Array.isArray(f.servicos)) f.servicos = [];
+      if (!f.servicos.includes(val)) f.servicos.push(val);
+      renderMgrFornecedores();
+      popularSelectFornecedores(document.getElementById("cFornId").value);
+      await salvarConfigNuvem();
+    };
+
+    window.removerServicoFornecedor = async function(idx, sIdx) {
+      const f = boardConfig.fornecedores[idx];
+      if (!Array.isArray(f.servicos)) return;
+      f.servicos.splice(sIdx, 1);
+      renderMgrFornecedores();
+      popularSelectFornecedores(document.getElementById("cFornId").value);
+      await salvarConfigNuvem();
+    };
 
     window.editarFornecedor = async function(idx, campo, val) {
       if (campo === "nome" && !val.trim()) return;
       boardConfig.fornecedores[idx][campo] = val.trim();
+      if (campo === "ramo" || campo === "nome" || campo === "site") {
+        renderMgrFornecedores();
+      }
       popularSelectFornecedores(document.getElementById("cFornId").value);
       renderBoard();
       await salvarConfigNuvem();
@@ -2205,6 +2454,7 @@
         id: "f_" + Date.now().toString(36),
         nome,
         ramo: document.getElementById("nfRamo").value,
+        servicos: [...nfServicosTemp],
         responsavel: document.getElementById("nfResp").value.trim(),
         telefone: document.getElementById("nfTel").value.trim(),
         site: document.getElementById("nfSite").value.trim(),
@@ -2213,6 +2463,8 @@
       };
       boardConfig.fornecedores.push(novo);
       ["nfNome", "nfResp", "nfTel", "nfSite", "nfEnd", "nfRedes"].forEach(id => { document.getElementById(id).value = ""; });
+      nfServicosTemp = [];
+      renderNfServicos();
       renderMgrFornecedores();
       popularSelectFornecedores(document.getElementById("cFornId").value);
       await salvarConfigNuvem();
@@ -2608,7 +2860,7 @@
       const blob = new Blob(["\uFEFF" + head.concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "workspace-kanban-retiro-2027-v15.csv";
+      a.download = "workspace-kanban-retiro-2027-v16.csv";
       a.click();
     };
 
@@ -2694,7 +2946,7 @@
       const blob = new Blob(["\uFEFF" + head.concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "pedido-grafica-retiro-2027-v15.csv";
+      a.download = "pedido-grafica-retiro-2027-v16.csv";
       a.click();
     };
 
