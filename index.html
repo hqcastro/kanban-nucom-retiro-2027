@@ -194,6 +194,14 @@
     .fb-nf-pend { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
     .chk-inline { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: #1e293b; cursor: pointer; }
     .chk-inline input { width: 16px; height: 16px; accent-color: #16a34a; cursor: pointer; }
+    .graf-badge { font-size: 11px; background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; border-radius: 6px; padding: 4px 7px; margin-bottom: 6px; line-height: 1.35; }
+    .graf-table-wrap { max-height: 54vh; overflow: auto; border: 1px solid var(--bd); border-radius: 8px; margin-top: 10px; }
+    .graf-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .graf-table th, .graf-table td { padding: 7px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+    .graf-table th { background: #f8fafc; font-size: 11px; text-transform: uppercase; color: var(--mu); position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--bd); }
+    .graf-pill-cor { display: inline-block; padding: 2px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+    .graf-cor-color { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+    .graf-cor-pb { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
   </style>
 </head>
 <body>
@@ -220,6 +228,7 @@
       <span id="syncBadge" class="badge-sync">Conectando...</span>
       <button id="btnNovo" class="btn btn-primary">+ Novo Cartão</button>
       <button id="btnEtiquetas" class="btn btn-dark">🏷 Etiquetas</button>
+      <button id="btnPedidoGrafica" class="btn btn-dark" style="background:#ea580c;border-color:#c2410c;color:#fff;">📋 Pedido da Gráfica</button>
       <button id="btnExportar" class="btn btn-dark">Exportar CSV</button>
       <button id="btnReload" class="btn btn-dark">Atualizar</button>
     </div>
@@ -266,7 +275,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v14</strong> (07/12/2026 · <code>kanban-nucom-retiro-2027-v14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v15</strong> (10/12/2026 · <code>kanban-nucom-retiro-2027-v15</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div>Múltiplos Quadros · Time, Fornecedores, Etiquetas &amp; Checklists · Supabase <code>nucom_kanban</code></div>
   </footer>
 
@@ -366,6 +375,60 @@
           <div class="field"><label>Prazo / Referência</label><input id="cPrazo" placeholder="Ex.: 15/01/2027 · Ref. 2026"></div>
         </div>
         <div class="field"><label>Medidas / Material / Especificação técnica</label><input id="cSpec" placeholder="Ex.: 4,00m x 2,00m · Lona ou sublimação"></div>
+        <div class="fin-box" style="background:#fff7ed;border-color:#fed7aa;">
+          <h4>
+            <span>🖨️ Especificação Técnica para Gráfica / Impressão</span>
+            <label class="chk-inline" style="font-size:12px;"><input type="checkbox" id="cGrafIncluir"> Incluir no Pedido da Gráfica</label>
+          </h4>
+          <div class="row3">
+            <div class="field" style="margin-bottom:6px;">
+              <label>Material / Mídia</label>
+              <select id="cGrafMaterial">
+                <option value="">Não se aplica / Digital</option>
+                <option value="Lona">Lona</option>
+                <option value="Tecido (Sublimação)">Tecido (Sublimação)</option>
+                <option value="Papel Couché">Papel Couché</option>
+                <option value="Papel Offset / Sulfite">Papel Offset / Sulfite</option>
+                <option value="Adesivo Vinil">Adesivo Vinil</option>
+                <option value="Algodão Cru / Tecido">Algodão Cru / Tecido</option>
+                <option value="PVC / PS / Acrílico">PVC / PS / Acrílico</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:6px;">
+              <label>Tamanho exato</label>
+              <input id="cGrafTamanho" type="text" placeholder="Ex.: 4,00m × 2,00m ou A3">
+            </div>
+            <div class="field" style="margin-bottom:6px;">
+              <label>Impressão / Cor</label>
+              <select id="cGrafCor">
+                <option value="">Não especificado</option>
+                <option value="Colorida">Colorida</option>
+                <option value="Monocromática (P&B)">Monocromática (P&B)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field" style="margin-bottom:0;">
+              <label>Quantidade</label>
+              <input id="cGrafQtd" type="text" placeholder="Ex.: 1, 8 ou 250">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Acabamento / Observação gráfica</label>
+              <input id="cGrafAcabamento" type="text" list="grafAcabList" placeholder="Ex.: Ilhós, Bastão, Plastificação, Dobra...">
+              <datalist id="grafAcabList">
+                <option value="Ilhós">
+                <option value="Bastão / Madeira">
+                <option value="Bainha">
+                <option value="Dobra 3 partes">
+                <option value="Corte especial">
+                <option value="Plastificação">
+                <option value="Impressão interna">
+                <option value="Sem acabamento">
+              </datalist>
+            </div>
+          </div>
+        </div>
         <div class="field"><label>Observações / Referência Drive / E-mail</label><textarea id="cObs" rows="2" placeholder="Detalhes de entrega, link do arquivo ou aprovação..."></textarea></div>
 
         <div class="fin-box">
@@ -619,6 +682,63 @@
     </div>
   </div>
 
+  <!-- Modal Pedido Consolidado da Gráfica -->
+  <div id="modalGrafica" class="modal-bg" hidden>
+    <div class="modal" style="max-width:980px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <h2 style="margin:0;">📋 Pedido Consolidado para Gráfica / Orçamento</h2>
+        <button type="button" class="btn-xs" onclick="document.getElementById('modalGrafica').hidden=true">✕ Fechar</button>
+      </div>
+      <div style="font-size:12.5px;color:var(--mu);margin-bottom:10px;">Lista técnica consolidada a partir dos cartões com especificações de impressão (<strong>Material, Tamanho, Cor, Quantidade e Acabamento</strong>).</div>
+      <div class="row3">
+        <div class="field" style="margin-bottom:6px;">
+          <label>Escopo da listagem</label>
+          <select id="gfEscopo">
+            <option value="incluir">Marcados p/ Pedido da Gráfica</option>
+            <option value="aprovado">Apenas em "4. Aprovado → Fornecedor"</option>
+            <option value="todos">Todos os cartões com Material preenchido</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:6px;">
+          <label>Fornecedor</label>
+          <select id="gfForn"></select>
+        </div>
+        <div class="field" style="margin-bottom:6px;">
+          <label>Tipo de Impressão (Cor)</label>
+          <select id="gfCor">
+            <option value="Todas">Todas (Colorida + Monocromática)</option>
+            <option value="Colorida">Apenas Colorida</option>
+            <option value="Monocromática (P&B)">Apenas Monocromática (P&B)</option>
+          </select>
+        </div>
+      </div>
+      <div id="gfResumo" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0;"></div>
+      <div class="graf-table-wrap">
+        <table class="graf-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Peça / Demanda</th>
+              <th>Material</th>
+              <th>Tamanho</th>
+              <th>Cor</th>
+              <th>Qtd</th>
+              <th>Acabamento</th>
+              <th>Fornecedor</th>
+              <th>Etapa</th>
+            </tr>
+          </thead>
+          <tbody id="gfTbody"></tbody>
+        </table>
+      </div>
+      <div class="modal-btns">
+        <button type="button" id="btnCopiarGrafica" class="btn">📋 Copiar Lista (WhatsApp / E-mail)</button>
+        <button type="button" id="btnCsvGrafica" class="btn">📊 Exportar CSV da Gráfica</button>
+        <button type="button" id="btnImprimirGrafica" class="btn btn-primary">🖨️ Imprimir / Salvar PDF</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_CONFIG = {
       url: "https://potijcpswtjttvwrlvto.supabase.co",
@@ -744,6 +864,9 @@
       { id: "N17", boardId: "q_nucom", fila: 20, complexidade: "Baixa", fornecedor: "Gráfica (Impressão A3)", titulo: "Placa Competições Esportivas, Gincanas & Jogos", cat: "Placas & Atividades", status: "a_fazer", spec: "A3 · Cronograma de futebol, vôlei, dominó e salão de jogos", resp: "NUCOM / Esportes", prazo: "Gráfica", obs: "Alinhar horários com equipe de Esportes (Vítor / Alisson / Wellington / Ana)", etiquetas: ["e_briefing", "e_grafica"], membros: ["m_nucom", "m_esp"], checklist: [] },
       { id: "N22", boardId: "q_nucom", fila: 21, complexidade: "Baixa", fornecedor: "Gráfica (Impressos Kit)", titulo: "Bloco de Notas (10×15cm) + Adesivo Bem-Vindo (5cm)", cat: "Impressos & Kits", status: "a_fazer", spec: "Bloco 10×15cm e Adesivo Bem-Vindo 5cm para compor o kit do participante", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-BLOCODENOTAS-10CMX15CM.pdf e ADESIVOBEMVINDO-5CM.pdf", etiquetas: ["e_grafica"], membros: ["m_nucom"], checklist: [] },
       { id: "N15", boardId: "q_nucom", fila: 22, complexidade: "Baixa", fornecedor: "Impressão IBCT (A4)", titulo: "Placa A4 QR Code da Programação Geral", cat: "Placas & Atividades", status: "aprovado", spec: "A4 vertical · QR Code apontando para o PDF do Programa no Drive", resp: "Coordenação", prazo: "Pronto", obs: "Arquivo pronto no Studio: placa_qrcode_programa_retiro_2027.pdf", etiquetas: ["e_aprov_coord"], membros: ["m_coord"], checklist: [{ t: "Gerar QR Code com link fixo do Drive", ok: true }, { t: "Gerar placa A4 pronta p/ impressão", ok: true }] },
+      { id: "N23", boardId: "q_nucom", fila: 23, complexidade: "Alta", fornecedor: "Gráfica Sublimação", titulo: "Espaço Instagramável (Arco / Painel Foto)", cat: "Banners & Sublimação", status: "a_fazer", spec: "Definir arco 2,00m ou 2,50m · Sublimação em tecido na IDV CRÊ SER", resp: "NUCOM / Decoração", prazo: "Gráfica", obs: "Confirmar estrutura disponível no sítio (2,00m ou 2,50m) antes de fechar arquivo", etiquetas: ["e_identidade", "e_grafica"], membros: ["m_nucom", "m_coord"], checklist: [{ t: "Confirmar diâmetro do arco (2,00m ou 2,50m)", ok: false }, { t: "Enviar prévia p/ aprovação", ok: false }], grafica: { incluir: true, material: "Tecido (Sublimação)", tamanho: "2,00m ou 2,50m (definir)", cor: "Colorida", qtd: "1", acabamento: "Bainha / Estrutura arco" } },
+      { id: "N24", boardId: "q_nucom", fila: 24, complexidade: "Baixa", fornecedor: "Gráfica / Impressão IBCT", titulo: "Placas QR Code — Esportes, Gincanas & Competições", cat: "Placas & Atividades", status: "a_fazer", spec: "A4 ou A3 · QR Code com link da tabela/cronograma de jogos, gincanas e competições", resp: "NUCOM / Esportes", prazo: "Gráfica", obs: "Fixar no campo, quadra, salão de jogos e refeitório", etiquetas: ["e_grafica"], membros: ["m_nucom", "m_esp"], checklist: [], grafica: { incluir: true, material: "Papel Couché", tamanho: "A4", cor: "Colorida", qtd: "4", acabamento: "Plastificação" } },
+      { id: "N25", boardId: "q_nucom", fila: 25, complexidade: "Baixa", fornecedor: "Impressão Interna IBCT (Sistema)", titulo: "Relação de Participantes por Quarto (Acomodações)", cat: "Sinalização & Check-in", status: "a_fazer", spec: "Listagem A4 gerada direto pela aba Acomodações do Painel Principal (não precisa diagramar manual)", resp: "Secretaria / Acomodações", prazo: "Véspera (04/02)", obs: "Exportar HTML/CSV pronto na aba Acomodações e imprimir P&B para fixar nas portas dos quartos", etiquetas: [], membros: ["m_sec", "m_coord"], checklist: [{ t: "Fechar alocação de leitos na aba Acomodações", ok: false }, { t: "Imprimir folhas P&B na véspera", ok: false }], grafica: { incluir: false, material: "Papel Offset / Sulfite", tamanho: "A4", cor: "Monocromática (P&B)", qtd: "Por quarto", acabamento: "Impressão interna" } },
 
       // Exemplos iniciais dos outros quadros da Área de Trabalho
       { id: "S01", boardId: "q_secretaria", fila: 1, complexidade: "Alta", fornecedor: "Posto Check-in", titulo: "Conferência de Procurações LIGA (12–17 anos)", cat: "Sinalização & Check-in", status: "g_fazer", spec: "Menores sem os pais precisam de Tutor Legal + Procuração c/ firma reconhecida; entregar ao Pr. Guilherme no Check-in se não anexada no sistema", resp: "Secretaria / Pr. Guilherme", prazo: "06/02/2027", obs: "Regra incluída nas Recomendações Gerais v3", etiquetas: ["e_urgente"], membros: ["m_sec", "m_liga"], checklist: [{ t: "Separar pasta de procurações anexadas no sistema", ok: false }, { t: "Deixar lista de pendentes na mesa do Pr. Guilherme", ok: false }] },
@@ -753,6 +876,24 @@
     ];
 
     const SEED_BY_ID = Object.fromEntries(SEED_CARDS.map(c => [c.id, c]));
+    const GRAFICA_SEED_DEFAULTS = {
+      N01: { incluir: true, material: "Algodão Cru / Tecido", tamanho: "P ao GG + Infantil", cor: "Colorida", qtd: "Conforme pedidos", acabamento: "Serigrafia / Estampa frente e costas" },
+      N02: { incluir: true, material: "Algodão Cru / Tecido", tamanho: "25cm × 30cm", cor: "Colorida", qtd: "250", acabamento: "Costura + alça" },
+      N07: { incluir: true, material: "Lona", tamanho: "4,00m × 2,00m", cor: "Colorida", qtd: "1", acabamento: "Ilhós / Bainha" },
+      N08: { incluir: true, material: "Lona", tamanho: "1,60m × 1,00m", cor: "Colorida", qtd: "1", acabamento: "Ilhós / Bastão" },
+      N09: { incluir: true, material: "Lona", tamanho: "1,50m × 1,00m e 80cm × 120cm", cor: "Colorida", qtd: "2", acabamento: "Ilhós / Bastão" },
+      N10: { incluir: true, material: "Tecido (Sublimação)", tamanho: "Arco 2,00m + Cilindros 122×48 e 141×48cm", cor: "Colorida", qtd: "1 kit", acabamento: "Marca de corte / Bainha" },
+      N13: { incluir: true, material: "PVC / PS / Acrílico", tamanho: "Gabarito Artefina", cor: "Colorida", qtd: "2", acabamento: "Corte especial" },
+      N14: { incluir: true, material: "Papel Couché", tamanho: "A4 paisagem", cor: "Colorida", qtd: "250", acabamento: "Dobra 3 partes" },
+      N15: { incluir: true, material: "Papel Offset / Sulfite", tamanho: "A4 vertical", cor: "Colorida", qtd: "4", acabamento: "Plastificação" },
+      N16: { incluir: true, material: "Papel Couché", tamanho: "A3", cor: "Colorida", qtd: "3", acabamento: "Plastificação" },
+      N17: { incluir: true, material: "Papel Couché", tamanho: "A3", cor: "Colorida", qtd: "3", acabamento: "Plastificação" },
+      N18: { incluir: true, material: "Papel Couché", tamanho: "A3", cor: "Colorida", qtd: "12", acabamento: "Plastificação" },
+      N19: { incluir: true, material: "Papel Couché", tamanho: "A3", cor: "Colorida", qtd: "8", acabamento: "Plastificação" },
+      N20: { incluir: true, material: "Papel Couché", tamanho: "A3", cor: "Colorida", qtd: "6", acabamento: "Plastificação" },
+      N21: { incluir: true, material: "Outro", tamanho: "Pulseira padrão", cor: "Colorida", qtd: "Conforme inscritos", acabamento: "Impressão via Sistema" },
+      N22: { incluir: true, material: "Adesivo Vinil", tamanho: "Bloco 10×15cm + Adesivo 5cm", cor: "Colorida", qtd: "250", acabamento: "Corte especial / Blocagem" }
+    };
 
     const LOCAL_KEY = "nucom_kanban_2027_cache";
     const LOCAL_CFG_KEY = "nucom_kanban_2027_cfg";
@@ -833,7 +974,10 @@
         checklist: Array.isArray(c.checklist) ? c.checklist : (def.checklist ? def.checklist.map(x => ({ ...x })) : []),
         orcamentos: Array.isArray(c.orcamentos) ? c.orcamentos : [],
         pagamento: (c.pagamento && typeof c.pagamento === "object") ? { pago: !!c.pagamento.pago, valor: c.pagamento.valor || "", data: c.pagamento.data || "", forma: c.pagamento.forma || "PIX" } : { pago: false, valor: "", data: "", forma: "PIX" },
-        notaFiscal: (c.notaFiscal && typeof c.notaFiscal === "object") ? { recebida: !!c.notaFiscal.recebida, numero: c.notaFiscal.numero || "", data: c.notaFiscal.data || "", obs: c.notaFiscal.obs || "", pdfs: Array.isArray(c.notaFiscal.pdfs) ? c.notaFiscal.pdfs : [], enviadaTesouraria: !!c.notaFiscal.enviadaTesouraria, enviadaEm: c.notaFiscal.enviadaEm || "", enviadaPor: c.notaFiscal.enviadaPor || "" } : { recebida: false, numero: "", data: "", obs: "", pdfs: [], enviadaTesouraria: false, enviadaEm: "", enviadaPor: "" }
+        notaFiscal: (c.notaFiscal && typeof c.notaFiscal === "object") ? { recebida: !!c.notaFiscal.recebida, numero: c.notaFiscal.numero || "", data: c.notaFiscal.data || "", obs: c.notaFiscal.obs || "", pdfs: Array.isArray(c.notaFiscal.pdfs) ? c.notaFiscal.pdfs : [], enviadaTesouraria: !!c.notaFiscal.enviadaTesouraria, enviadaEm: c.notaFiscal.enviadaEm || "", enviadaPor: c.notaFiscal.enviadaPor || "" } : { recebida: false, numero: "", data: "", obs: "", pdfs: [], enviadaTesouraria: false, enviadaEm: "", enviadaPor: "" },
+        grafica: (c.grafica && typeof c.grafica === "object")
+          ? { incluir: !!c.grafica.incluir, material: c.grafica.material || "", tamanho: c.grafica.tamanho || "", cor: c.grafica.cor || "", qtd: c.grafica.qtd || "", acabamento: c.grafica.acabamento || "" }
+          : (def.grafica ? { ...def.grafica } : (GRAFICA_SEED_DEFAULTS[c.id] ? { ...GRAFICA_SEED_DEFAULTS[c.id] } : { incluir: false, material: "", tamanho: "", cor: "", qtd: "", acabamento: "" }))
       };
     }
 
@@ -847,6 +991,11 @@
       if (!map.has("N22") && map.has("N21")) {
         map.set("N22", normalizarCard(SEED_BY_ID["N22"]));
       }
+      ["N23", "N24", "N25"].forEach(nid => {
+        if (!map.has(nid) && map.has("N21")) {
+          map.set(nid, normalizarCard(SEED_BY_ID[nid]));
+        }
+      });
       return Array.from(map.values());
     }
 
@@ -1087,7 +1236,8 @@
         const chkTxt = (c.checklist || []).map(i => i.t).join(" ");
         const fornObj = getFornecedor(c.fornecedorId);
         const fornTxt = fornObj ? [fornObj.nome, fornObj.ramo, fornObj.responsavel, fornObj.telefone].join(" ") : "";
-        return [c.titulo, c.cat, c.spec, c.resp, c.prazo, c.obs, c.fornecedor, fornTxt, c.complexidade, etqTxt, memTxt, chkTxt].join(" ").toLowerCase().includes(q);
+        const g = c.grafica || {};
+        return [c.titulo, c.cat, c.spec, c.resp, c.prazo, c.obs, c.fornecedor, fornTxt, c.complexidade, etqTxt, memTxt, chkTxt, g.material, g.tamanho, g.cor, g.qtd, g.acabamento].join(" ").toLowerCase().includes(q);
       });
 
       const board = document.getElementById("board");
@@ -1130,6 +1280,11 @@
                     </div>
                     <h3>${esc(c.titulo)}</h3>
                     ${c.spec ? `<div class="spec">${esc(c.spec)}</div>` : ""}
+                    ${(c.grafica && (c.grafica.material || c.grafica.tamanho || c.grafica.cor || c.grafica.qtd)) ? `
+                      <div class="graf-badge">
+                        <strong>🖨️ Gráfica:</strong> ${[c.grafica.material, c.grafica.tamanho, c.grafica.cor, c.grafica.qtd ? "Qtd: " + c.grafica.qtd : "", c.grafica.acabamento].filter(Boolean).map(esc).join(" · ")}
+                      </div>
+                    ` : ""}
                     <div class="meta">
                       ${fornLabel ? `<span title="${fornObj ? esc([fornObj.ramo, fornObj.telefone, fornObj.site].filter(Boolean).join(" · ")) : ""}"><strong>Forn.:</strong> ${esc(fornLabel)}</span>` : ""}
                       ${c.resp ? `<span><strong>Resp.:</strong> ${esc(c.resp)}</span>` : ""}
@@ -1516,6 +1671,12 @@
       box.hidden = false;
     }
 
+    document.getElementById("cGrafMaterial").addEventListener("change", () => {
+      if (document.getElementById("cGrafMaterial").value) {
+        document.getElementById("cGrafIncluir").checked = true;
+      }
+    });
+
     document.getElementById("cFornId").addEventListener("change", () => {
       const f = getFornecedor(document.getElementById("cFornId").value);
       if (f) {
@@ -1545,6 +1706,11 @@
         `Gostaria de solicitar um orçamento para o Retiro Espiritual 2027 da Igreja Batista Central de Taguatinga (IBCT):`,
         `- Item/Peça: ${titulo}`,
         `- Especificações / Medidas: ${spec}`,
+        ...(document.getElementById("cGrafMaterial").value ? [`- Material: ${document.getElementById("cGrafMaterial").value}`] : []),
+        ...(document.getElementById("cGrafTamanho").value.trim() ? [`- Tamanho: ${document.getElementById("cGrafTamanho").value.trim()}`] : []),
+        ...(document.getElementById("cGrafCor").value ? [`- Impressão / Cor: ${document.getElementById("cGrafCor").value}`] : []),
+        ...(document.getElementById("cGrafQtd").value.trim() ? [`- Quantidade: ${document.getElementById("cGrafQtd").value.trim()}`] : []),
+        ...(document.getElementById("cGrafAcabamento").value.trim() ? [`- Acabamento: ${document.getElementById("cGrafAcabamento").value.trim()}`] : []),
         `- Prazo desejado: ${prazo}`,
         ``,
         `Dados para orçamento / Nota Fiscal:`,
@@ -1705,6 +1871,13 @@
         document.getElementById("cForn").value = c.fornecedor || "";
         popularSelectFornecedores(c.fornecedorId || "");
         document.getElementById("cSpec").value = c.spec || "";
+        const gr = c.grafica || {};
+        document.getElementById("cGrafIncluir").checked = !!gr.incluir;
+        document.getElementById("cGrafMaterial").value = gr.material || "";
+        document.getElementById("cGrafTamanho").value = gr.tamanho || "";
+        document.getElementById("cGrafCor").value = gr.cor || "";
+        document.getElementById("cGrafQtd").value = gr.qtd || "";
+        document.getElementById("cGrafAcabamento").value = gr.acabamento || "";
         document.getElementById("cResp").value = c.resp || "";
         document.getElementById("cPrazo").value = c.prazo || "";
         document.getElementById("cObs").value = c.obs || "";
@@ -1754,6 +1927,12 @@
         document.getElementById("cTesWa").value = tesourariaInfo.wa || "";
         document.getElementById("cNfTesStatus").innerHTML = `<strong>Tesouraria:</strong> ainda não enviada pelo Kanban.`;
         modalNfPdfs = [];
+        document.getElementById("cGrafIncluir").checked = false;
+        document.getElementById("cGrafMaterial").value = "";
+        document.getElementById("cGrafTamanho").value = "";
+        document.getElementById("cGrafCor").value = "";
+        document.getElementById("cGrafQtd").value = "";
+        document.getElementById("cGrafAcabamento").value = "";
         btnEx.hidden = true;
       }
       renderModalMembros();
@@ -2251,6 +2430,14 @@
           data: document.getElementById("cPagoData").value,
           forma: document.getElementById("cPagoForma").value
         },
+        grafica: {
+          incluir: document.getElementById("cGrafIncluir").checked,
+          material: document.getElementById("cGrafMaterial").value,
+          tamanho: document.getElementById("cGrafTamanho").value.trim(),
+          cor: document.getElementById("cGrafCor").value,
+          qtd: document.getElementById("cGrafQtd").value.trim(),
+          acabamento: document.getElementById("cGrafAcabamento").value.trim()
+        },
         notaFiscal: {
           recebida: document.getElementById("cNfRecebida").checked,
           numero: document.getElementById("cNfNumero").value.trim(),
@@ -2315,6 +2502,14 @@
           valor: document.getElementById("cPagoValor").value.trim(),
           data: document.getElementById("cPagoData").value,
           forma: document.getElementById("cPagoForma").value
+        },
+        grafica: {
+          incluir: document.getElementById("cGrafIncluir").checked,
+          material: document.getElementById("cGrafMaterial").value,
+          tamanho: document.getElementById("cGrafTamanho").value.trim(),
+          cor: document.getElementById("cGrafCor").value,
+          qtd: document.getElementById("cGrafQtd").value.trim(),
+          acabamento: document.getElementById("cGrafAcabamento").value.trim()
         },
         notaFiscal: {
           recebida: true,
@@ -2397,7 +2592,7 @@
     };
 
     document.getElementById("btnExportar").onclick = () => {
-      const head = ["ID;Quadro;Fila;Complexidade;Titulo;Categoria;Lista;Etiquetas;Membros;Checklist;Fornecedor;Orcamentos_PDF;Pago;Valor_Pago;Data_Pagamento;Forma_Pagamento;NF_Recebida;NF_Numero;NF_Data;NF_PDFs;Especificacoes;Responsavel;Prazo;Observacoes"];
+      const head = ["ID;Quadro;Fila;Complexidade;Titulo;Categoria;Lista;Etiquetas;Membros;Checklist;Fornecedor;Grafica_Incluir;Material;Tamanho;Cor;Quantidade;Acabamento;Orcamentos_PDF;Pago;Valor_Pago;Data_Pagamento;Forma_Pagamento;NF_Recebida;NF_Numero;NF_Data;NF_PDFs;Especificacoes;Responsavel;Prazo;Observacoes"];
       const rows = [...cards].sort(ordenarFila).map(c => {
         const etqs = (c.etiquetas || []).map(id => getEtiqueta(id)?.nome).filter(Boolean).join(", ");
         const mems = (c.membros || []).map(id => getMembro(id)?.nome).filter(Boolean).join(", ");
@@ -2405,15 +2600,163 @@
         const chkTxt = chks.length ? `${chks.filter(i => i.ok).length}/${chks.length}` : "";
         const pg = c.pagamento || {};
         const nf = c.notaFiscal || {};
+        const gr = c.grafica || {};
         const orcCnt = (c.orcamentos || []).length;
-        return [c.id, quadroNome(c.boardId), c.fila, c.complexidade, c.titulo, c.cat, statusNome(c.status, c.boardId), etqs, mems, chkTxt, c.fornecedor, orcCnt, pg.pago ? "Sim" : "Não", pg.valor || "", pg.data || "", pg.forma || "", nf.recebida ? "Sim" : "Não", nf.numero || "", nf.data || "", (nf.pdfs || []).length, c.spec, c.resp, c.prazo, c.obs]
+        return [c.id, quadroNome(c.boardId), c.fila, c.complexidade, c.titulo, c.cat, statusNome(c.status, c.boardId), etqs, mems, chkTxt, c.fornecedor, gr.incluir ? "Sim" : "Não", gr.material || "", gr.tamanho || "", gr.cor || "", gr.qtd || "", gr.acabamento || "", orcCnt, pg.pago ? "Sim" : "Não", pg.valor || "", pg.data || "", pg.forma || "", nf.recebida ? "Sim" : "Não", nf.numero || "", nf.data || "", (nf.pdfs || []).length, c.spec, c.resp, c.prazo, c.obs]
           .map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(";");
       });
       const blob = new Blob(["\uFEFF" + head.concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "workspace-kanban-retiro-2027-v10.csv";
+      a.download = "workspace-kanban-retiro-2027-v15.csv";
       a.click();
+    };
+
+    function getItensPedidoGrafica() {
+      const escopo = document.getElementById("gfEscopo").value;
+      const fornF = document.getElementById("gfForn").value;
+      const corF = document.getElementById("gfCor").value;
+      return [...cards].filter(c => {
+        const g = c.grafica || {};
+        if (escopo === "incluir" && !g.incluir) return false;
+        if (escopo === "aprovado" && c.status !== "aprovado") return false;
+        if (escopo === "todos" && !g.material && !g.incluir) return false;
+        const fornObj = getFornecedor(c.fornecedorId);
+        const fornLabel = fornObj ? fornObj.nome : (c.fornecedor || "");
+        if (fornF !== "Todos" && fornLabel !== fornF) return false;
+        if (corF !== "Todas" && (g.cor || "") !== corF) return false;
+        return true;
+      }).sort(ordenarFila);
+    }
+
+    function renderModalGrafica() {
+      const itens = getItensPedidoGrafica();
+      const tot = itens.length;
+      const totColor = itens.filter(c => (c.grafica?.cor || "") === "Colorida").length;
+      const totPb = itens.filter(c => (c.grafica?.cor || "") === "Monocromática (P&B)").length;
+      document.getElementById("gfResumo").innerHTML = `
+        <span class="f-badge fb-orc">📋 Total: ${tot} peça(s)</span>
+        <span class="f-badge" style="background:#ffedd5;color:#9a3412;border:1px solid #fdba74;">🎨 Colorida: ${totColor}</span>
+        <span class="f-badge" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">⬛ Monocromática (P&B): ${totPb}</span>
+      `;
+      const tbody = document.getElementById("gfTbody");
+      if (!itens.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--mu);padding:18px;">Nenhum cartão encontrado para este filtro.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = itens.map(c => {
+        const g = c.grafica || {};
+        const fornObj = getFornecedor(c.fornecedorId);
+        const fornLabel = fornObj ? fornObj.nome : (c.fornecedor || "-");
+        const corCls = g.cor === "Colorida" ? "graf-cor-color" : (g.cor ? "graf-cor-pb" : "");
+        return `<tr>
+          <td><strong>#${c.fila || "-"}</strong></td>
+          <td><strong>${esc(c.titulo)}</strong>${c.spec ? `<div style="font-size:11px;color:var(--mu);">${esc(c.spec)}</div>` : ""}</td>
+          <td>${esc(g.material || "-")}</td>
+          <td>${esc(g.tamanho || "-")}</td>
+          <td>${g.cor ? `<span class="graf-pill-cor ${corCls}">${esc(g.cor)}</span>` : "-"}</td>
+          <td><strong>${esc(g.qtd || "-")}</strong></td>
+          <td>${esc(g.acabamento || "-")}</td>
+          <td>${esc(fornLabel)}</td>
+          <td>${esc(statusNome(c.status, c.boardId))}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    document.getElementById("btnPedidoGrafica").onclick = () => {
+      const selF = document.getElementById("gfForn");
+      const nomes = new Set();
+      cards.forEach(c => {
+        const fo = getFornecedor(c.fornecedorId);
+        const fl = fo ? fo.nome : (c.fornecedor || "");
+        if (fl) nomes.add(fl);
+      });
+      selF.innerHTML = '<option value="Todos">Todos os fornecedores</option>' +
+        Array.from(nomes).sort().map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+      renderModalGrafica();
+      document.getElementById("modalGrafica").hidden = false;
+    };
+
+    ["gfEscopo", "gfForn", "gfCor"].forEach(id => {
+      document.getElementById(id).addEventListener("change", renderModalGrafica);
+    });
+
+    document.getElementById("btnCsvGrafica").onclick = () => {
+      const itens = getItensPedidoGrafica();
+      const head = ["Fila;Peca_Demanda;Material;Tamanho;Cor;Quantidade;Acabamento;Fornecedor;Etapa;Especificacao_Complementar"];
+      const rows = itens.map(c => {
+        const g = c.grafica || {};
+        const fornObj = getFornecedor(c.fornecedorId);
+        const fornLabel = fornObj ? fornObj.nome : (c.fornecedor || "");
+        return [c.fila, c.titulo, g.material || "", g.tamanho || "", g.cor || "", g.qtd || "", g.acabamento || "", fornLabel, statusNome(c.status, c.boardId), c.spec || ""]
+          .map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(";");
+      });
+      const blob = new Blob(["\uFEFF" + head.concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "pedido-grafica-retiro-2027-v15.csv";
+      a.click();
+    };
+
+    document.getElementById("btnCopiarGrafica").onclick = async () => {
+      const itens = getItensPedidoGrafica();
+      if (!itens.length) return alert("Nenhum item na lista para copiar.");
+      const linhas = [
+        "📋 *PEDIDO CONSOLIDADO DE GRÁFICA — RETIRO ESPIRITUAL 2027 (IBCT)*",
+        "CNPJ IBCT: 00.108.613/0001-47 | E-mail: ibcentral@gmail.com",
+        ""
+      ];
+      itens.forEach((c, idx) => {
+        const g = c.grafica || {};
+        const fornObj = getFornecedor(c.fornecedorId);
+        const fornLabel = fornObj ? fornObj.nome : (c.fornecedor || "-");
+        linhas.push(`${idx + 1}. *${c.titulo}*`);
+        linhas.push(`   Material: ${g.material || "-"} | Tam.: ${g.tamanho || "-"} | Cor: ${g.cor || "-"} | Qtd: ${g.qtd || "-"} | Acab.: ${g.acabamento || "-"} | Forn.: ${fornLabel}`);
+      });
+      const txt = linhas.join("\n");
+      try {
+        await navigator.clipboard.writeText(txt);
+        alert("Lista copiada! Cole no WhatsApp ou no Gmail para solicitar orçamento.");
+      } catch {
+        prompt("Copie a lista abaixo:", txt);
+      }
+    };
+
+    document.getElementById("btnImprimirGrafica").onclick = () => {
+      const itens = getItensPedidoGrafica();
+      if (!itens.length) return alert("Nenhum item na lista para imprimir.");
+      const w = window.open("", "_blank");
+      if (!w) return alert("Permita pop-ups para abrir a folha de impressão.");
+      const rowsHtml = itens.map(c => {
+        const g = c.grafica || {};
+        const fornObj = getFornecedor(c.fornecedorId);
+        const fornLabel = fornObj ? fornObj.nome : (c.fornecedor || "-");
+        return `<tr>
+          <td>#${c.fila || "-"}</td>
+          <td><strong>${esc(c.titulo)}</strong>${c.spec ? `<br><small>${esc(c.spec)}</small>` : ""}</td>
+          <td>${esc(g.material || "-")}</td>
+          <td>${esc(g.tamanho || "-")}</td>
+          <td>${esc(g.cor || "-")}</td>
+          <td><strong>${esc(g.qtd || "-")}</strong></td>
+          <td>${esc(g.acabamento || "-")}</td>
+          <td>${esc(fornLabel)}</td>
+        </tr>`;
+      }).join("");
+      w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pedido Gráfica — Retiro 2027 IBCT</title>
+        <style>
+          body{font-family:Arial,sans-serif;color:#1e293b;margin:24px;font-size:12px}
+          h1{margin:0 0 4px;font-size:18px;color:#0f172a}
+          .sub{color:#475569;margin-bottom:14px;font-size:12px}
+          table{width:100%;border-collapse:collapse}
+          th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}
+          th{background:#f1f5f9;font-size:11px;text-transform:uppercase}
+          @media print{body{margin:10px}}
+        </style></head><body>
+        <h1>Pedido Consolidado de Gráfica — Retiro Espiritual 2027 (IBCT · CRÊ SER)</h1>
+        <div class="sub">CNPJ IBCT: 00.108.613/0001-47 · E-mail: ibcentral@gmail.com · Total de itens: ${itens.length} · Gerado em ${new Date().toLocaleDateString("pt-BR")}</div>
+        <table><thead><tr><th>#</th><th>Peça / Demanda</th><th>Material</th><th>Tamanho</th><th>Cor</th><th>Qtd</th><th>Acabamento</th><th>Fornecedor</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+        <script>window.onload=()=>window.print();<\/script></body></html>`);
+      w.document.close();
     };
 
     function aplicarOp() {
