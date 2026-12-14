@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Workspace &amp; Kanban NUCOM v20 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Workspace &amp; Kanban NUCOM v21 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=17" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -297,7 +297,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v20</strong> (14/12/2026 · <code>kanban-nucom-retiro-2027-v20-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v21</strong> (14/12/2026 · <code>kanban-nucom-retiro-2027-v21-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://kb-nucom-retiro.ibct.org.br/</a> · Supabase <code>nucom_kanban</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -493,6 +493,27 @@
               </select>
             </div>
           </div>
+        </div>
+
+        <div class="fin-box" style="border-color:#c7d2fe;background:#eef2ff;">
+          <h4 style="color:#3730a3;">
+            <span>📄 Contrato Assinado com Fornecedor (Opcional)</span>
+          </h4>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+            <label class="chk-inline"><input type="checkbox" id="cContratoFirmado"> Contrato formal assinado (ex.: Sítio, Malharia, Gráfica, Locação)</label>
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>Nº / Vigência / Observações do Contrato</label>
+            <input id="cContratoObs" type="text" placeholder="Ex.: Contrato nº 02/2027 — Assinado em 10/12">
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+            <span style="font-size:12px;font-weight:700;color:#3730a3;">📎 PDF(s) do Contrato Assinado (visível no Hub Financeiro)</span>
+            <label class="btn-xs" style="background:#fff;cursor:pointer;">
+              + Anexar Contrato (PDF)
+              <input id="cContratoPdfInput" type="file" accept="application/pdf,.pdf" multiple hidden>
+            </label>
+          </div>
+          <div id="cContratoPdfList" class="orc-list"></div>
         </div>
 
         <div class="fin-box">
@@ -1025,6 +1046,7 @@
     let modalChecklist = [];
     let modalOrcamentos = [];
     let modalNfPdfs = [];
+    let modalContratoPdfs = [];
     const TES_DEF_EMAIL = "ibcttesouraria@gmail.com";
     const fmtEmailTes = e => {
       const s = String(e || "").trim() || TES_DEF_EMAIL;
@@ -1089,6 +1111,7 @@
         orcamentos: Array.isArray(c.orcamentos) ? c.orcamentos : [],
         pagamento: (c.pagamento && typeof c.pagamento === "object") ? { pago: !!c.pagamento.pago, valor: c.pagamento.valor || "", data: c.pagamento.data || "", forma: c.pagamento.forma || "PIX" } : { pago: false, valor: "", data: "", forma: "PIX" },
         notaFiscal: (c.notaFiscal && typeof c.notaFiscal === "object") ? { recebida: !!c.notaFiscal.recebida, numero: c.notaFiscal.numero || "", data: c.notaFiscal.data || "", obs: c.notaFiscal.obs || "", pdfs: Array.isArray(c.notaFiscal.pdfs) ? c.notaFiscal.pdfs : [], enviadaTesouraria: !!c.notaFiscal.enviadaTesouraria, enviadaEm: c.notaFiscal.enviadaEm || "", enviadaPor: c.notaFiscal.enviadaPor || "" } : { recebida: false, numero: "", data: "", obs: "", pdfs: [], enviadaTesouraria: false, enviadaEm: "", enviadaPor: "" },
+        contrato: (c.contrato && typeof c.contrato === "object") ? { firmado: !!c.contrato.firmado, obs: c.contrato.obs || "", pdfs: Array.isArray(c.contrato.pdfs) ? c.contrato.pdfs : [] } : { firmado: false, obs: "", pdfs: [] },
         grafica: (c.grafica && typeof c.grafica === "object")
           ? { incluir: !!c.grafica.incluir, material: c.grafica.material || "", tamanho: c.grafica.tamanho || "", cor: c.grafica.cor || "", qtd: c.grafica.qtd || "", acabamento: c.grafica.acabamento || "" }
           : (def.grafica ? { ...def.grafica } : (GRAFICA_SEED_DEFAULTS[c.id] ? { ...GRAFICA_SEED_DEFAULTS[c.id] } : { incluir: false, material: "", tamanho: "", cor: "", qtd: "", acabamento: "" }))
@@ -1425,6 +1448,7 @@
                         ${(c.pagamento && c.pagamento.pago) ? `<span class="f-badge fb-pago">💰 Pago${c.pagamento.valor ? " R$ " + esc(c.pagamento.valor) : ""} (${esc(c.pagamento.forma || "PIX")})</span>` : ""}
                         ${(c.notaFiscal && c.notaFiscal.recebida) ? `<span class="f-badge fb-nf-ok">🧾 NF OK${c.notaFiscal.numero ? " · " + esc(c.notaFiscal.numero) : ""}${(c.notaFiscal.pdfs && c.notaFiscal.pdfs.length) ? " · 📎 " + c.notaFiscal.pdfs.length : ""}</span>` : ((c.notaFiscal && c.notaFiscal.pdfs && c.notaFiscal.pdfs.length) ? `<span class="f-badge fb-nf-ok">🧾 NF PDF (${c.notaFiscal.pdfs.length})</span>` : ((c.pagamento && c.pagamento.pago) ? `<span class="f-badge fb-nf-pend">🧾 Aguard. NF</span>` : ""))}
                         ${(c.notaFiscal && c.notaFiscal.enviadaTesouraria) ? `<span class="f-badge fb-tes-ok" title="Enviada em ${esc((c.notaFiscal.enviadaEm || "").slice(0, 10))}">📲 Tesouraria OK</span>` : ""}
+                        ${(c.contrato && (c.contrato.firmado || (c.contrato.pdfs && c.contrato.pdfs.length))) ? `<span class="f-badge" style="background:#e0e7ff;color:#3730a3;">📄 Contrato${(c.contrato.pdfs && c.contrato.pdfs.length) ? " · 📎 " + c.contrato.pdfs.length : ""}</span>` : ""}
                       </div>
                     ` : ""}
                     ${c.obs ? `<div style="font-size:11.2px;color:#475569;margin-bottom:7px;">${esc(c.obs)}</div>` : ""}
@@ -1971,6 +1995,61 @@
       e.target.value = "";
     });
 
+    function renderModalContratoPdfs() {
+      const box = document.getElementById("cContratoPdfList");
+      if (!box) return;
+      if (!modalContratoPdfs.length) {
+        box.innerHTML = `<div style="font-size:11.5px;color:#6366f1;">Nenhum contrato em PDF anexado.</div>`;
+        return;
+      }
+      box.innerHTML = modalContratoPdfs.map((o, i) => `
+        <div class="orc-item" style="border-color:#c7d2fe;background:#fff;">
+          <span class="orc-item-name" title="${esc(o.nome)}">📄 ${esc(o.nome)} <small style="color:var(--mu);font-weight:400;">(${Math.round((o.tamanho || 0) / 1024)} KB)</small></span>
+          <div style="display:flex;gap:4px;">
+            <a class="btn-xs" href="${o.dataUrl}" download="${esc(o.nome)}" style="text-decoration:none;">⬇ Baixar</a>
+            <button type="button" class="btn-xs" onclick="abrirPdfContrato(${i})">👁 Ver</button>
+            <button type="button" class="btn-xs" style="color:var(--red);" onclick="delContratoPdf(${i})">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.abrirPdfContrato = function(idx) {
+      const o = modalContratoPdfs[idx];
+      if (!o || !o.dataUrl) return;
+      const w = window.open("", "_blank");
+      if (w) w.document.write(`<title>${esc(o.nome)}</title><iframe src="${o.dataUrl}" style="width:100%;height:100vh;border:0;"></iframe>`);
+    };
+
+    window.delContratoPdf = function(idx) {
+      modalContratoPdfs.splice(idx, 1);
+      renderModalContratoPdfs();
+    };
+
+    document.getElementById("cContratoPdfInput").addEventListener("change", e => {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        if (file.size > 1.5 * 1024 * 1024) {
+          alert(`O arquivo "${file.name}" excede 1,5 MB. Reduza o PDF para manter a sincronização rápida.`);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = ev => {
+          modalContratoPdfs.push({
+            id: "ct_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+            nome: file.name,
+            tamanho: file.size,
+            dataUrl: ev.target.result,
+            addedAt: new Date().toISOString()
+          });
+          document.getElementById("cContratoFirmado").checked = true;
+          renderModalContratoPdfs();
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = "";
+    });
+
     window.abrirModal = function(id, defaultColId) {
       const m = document.getElementById("modalCard");
       const btnEx = document.getElementById("btnExcluir");
@@ -2017,6 +2096,11 @@
           ? `<strong>✅ Enviada à Tesouraria</strong> em ${new Date(nf.enviadaEm).toLocaleString("pt-BR")} por ${esc(nf.enviadaPor || "Equipe")} (visível no Hub Financeiro)`
           : `<strong>Tesouraria:</strong> ainda não enviada pelo Kanban.`;
         modalNfPdfs = (nf.pdfs || []).map(x => ({ ...x }));
+        const ct = c.contrato || {};
+        document.getElementById("cContratoFirmado").checked = !!ct.firmado;
+        document.getElementById("cContratoObs").value = ct.obs || "";
+        modalContratoPdfs = (ct.pdfs || []).map(x => ({ ...x }));
+        renderModalContratoPdfs();
         btnEx.hidden = false;
       } else {
         const qAtivo = getQuadroAtivo();
@@ -2043,6 +2127,10 @@
         document.getElementById("cTesWa").value = tesourariaInfo.wa || "";
         document.getElementById("cNfTesStatus").innerHTML = `<strong>Tesouraria:</strong> ainda não enviada pelo Kanban.`;
         modalNfPdfs = [];
+        document.getElementById("cContratoFirmado").checked = false;
+        document.getElementById("cContratoObs").value = "";
+        modalContratoPdfs = [];
+        renderModalContratoPdfs();
         document.getElementById("cGrafIncluir").checked = false;
         document.getElementById("cGrafMaterial").value = "";
         document.getElementById("cGrafTamanho").value = "";
@@ -2709,6 +2797,11 @@
           enviadaTesouraria: idExist ? !!(cards.find(x => x.id === idExist)?.notaFiscal?.enviadaTesouraria) : false,
           enviadaEm: idExist ? (cards.find(x => x.id === idExist)?.notaFiscal?.enviadaEm || "") : "",
           enviadaPor: idExist ? (cards.find(x => x.id === idExist)?.notaFiscal?.enviadaPor || "") : ""
+        },
+        contrato: {
+          firmado: document.getElementById("cContratoFirmado").checked,
+          obs: document.getElementById("cContratoObs").value.trim(),
+          pdfs: modalContratoPdfs.map(x => ({ ...x }))
         }
       };
       if (idExist) {
@@ -2782,6 +2875,11 @@
           enviadaTesouraria: true,
           enviadaEm: nowIso,
           enviadaPor: operador || "Equipe"
+        },
+        contrato: {
+          firmado: document.getElementById("cContratoFirmado").checked,
+          obs: document.getElementById("cContratoObs").value.trim(),
+          pdfs: modalContratoPdfs.map(x => ({ ...x }))
         }
       };
 
@@ -2870,7 +2968,7 @@
       const blob = new Blob(["\uFEFF" + head.concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "workspace-kanban-retiro-2027-v20.csv";
+      a.download = "workspace-kanban-retiro-2027-v21.csv";
       a.click();
     };
 
@@ -2956,7 +3054,7 @@
       const blob = new Blob(["\uFEFF" + head.concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "pedido-grafica-retiro-2027-v20.csv";
+      a.download = "pedido-grafica-retiro-2027-v21.csv";
       a.click();
     };
 
