@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Workspace &amp; Kanban NUCOM v21 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Workspace &amp; Kanban NUCOM v22 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=17" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -297,7 +297,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v21</strong> (14/12/2026 · <code>kanban-nucom-retiro-2027-v21-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v22</strong> (18/12/2026 · <code>kanban-nucom-retiro-2027-v22-2026-12-18</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://kb-nucom-retiro.ibct.org.br/</a> · Supabase <code>nucom_kanban</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -907,7 +907,7 @@
       { id: "m_coord", nome: "Coordenação (Mauro & Deuzinha)", papel: "Coordenação Geral", email: "hqcastro@gmail.com", cor: "#0d9488", ativo: true },
       { id: "m_cross", nome: "Ministério CROSS (Pr. David & Kamila)", papel: "Infantil (0–11)", email: "", cor: "#d97706", ativo: true },
       { id: "m_liga", nome: "Ministério LIGA (Pr. Guilherme Heinke)", papel: "Adolescentes (12–17)", email: "", cor: "#2563eb", ativo: true },
-      { id: "m_esp", nome: "Esportes (Vítor / Alisson / Ana)", papel: "Gincanas & Jogos", email: "", cor: "#16a34a", ativo: true },
+      { id: "m_esp", nome: "Esportes (Vítor / Alisson / Ana)", papel: "Competições & Jogos", email: "", cor: "#16a34a", ativo: true },
       { id: "m_transp", nome: "Transporte (MM Alfredo Gama)", papel: "Caravana & Kombi", email: "", cor: "#db2777", ativo: true }
     ];
 
@@ -953,7 +953,7 @@
       {
         id: "q_esportes",
         nome: "Esportes & Lazer",
-        sub: "Cronograma esportivo, torneio de dominó, salão de jogos, gincanas e infláveis (14h–18h)",
+        sub: "Cronograma esportivo, torneio de dominó, salão de jogos e infláveis (14h–18h)",
         cor: "#16a34a",
         membros: ["m_esp", "m_cross", "m_coord"],
         colunas: DEFAULT_COLUNAS_GERAL.map(c => ({ ...c }))
@@ -993,11 +993,11 @@
       { id: "N18", boardId: "q_nucom", fila: 17, complexidade: "Média", fornecedor: "Gráfica (Impressão A3)", titulo: "Placas de Sinalização — Banheiros, Refeitório, Auditório e Cantina", cat: "Sinalização & Check-in", status: "a_fazer", spec: "A3 · Banheiro Masc/Fem/Geral, Refeitório, Auditório, Cantina, Dormitórios, Piscina, Saúde", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-A3-SINALIZAÇÃO.pdf", etiquetas: ["e_grafica"], membros: ["m_nucom"], checklist: [] },
       { id: "N19", boardId: "q_nucom", fila: 18, complexidade: "Baixa", fornecedor: "Gráfica (Impressão A3)", titulo: "Placas de Sinalização — Coleta Seletiva & Refeitório", cat: "Sinalização & Check-in", status: "a_fazer", spec: "A3 · Lixo Seco, Lixo Orgânico, Talheres, Pratos, Xícaras e Copos", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-A3-SINALIZAÇÃO-NOVOS.pdf", etiquetas: ["e_grafica"], membros: ["m_nucom"], checklist: [] },
       { id: "N16", boardId: "q_nucom", fila: 19, complexidade: "Média", fornecedor: "Gráfica (Impressão A3)", titulo: "Placa Programação das Atividades Gerais", cat: "Placas & Atividades", status: "a_fazer", spec: "A3 / Banner · Grade de horários diários para fixar no refeitório e auditório", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. horários do Programa-Folheto 2027", etiquetas: ["e_grafica"], membros: ["m_nucom"], checklist: [] },
-      { id: "N17", boardId: "q_nucom", fila: 20, complexidade: "Baixa", fornecedor: "Gráfica (Impressão A3)", titulo: "Placa Competições Esportivas, Gincanas & Jogos", cat: "Placas & Atividades", status: "a_fazer", spec: "A3 · Cronograma de futebol, vôlei, dominó e salão de jogos", resp: "NUCOM / Esportes", prazo: "Gráfica", obs: "Alinhar horários com equipe de Esportes (Vítor / Alisson / Wellington / Ana)", etiquetas: ["e_briefing", "e_grafica"], membros: ["m_nucom", "m_esp"], checklist: [] },
+      { id: "N17", boardId: "q_nucom", fila: 20, complexidade: "Baixa", fornecedor: "Gráfica (Impressão A3)", titulo: "Placa Competições Esportivas & Jogos", cat: "Placas & Atividades", status: "a_fazer", spec: "A3 · Cronograma de futebol, vôlei, dominó e salão de jogos", resp: "NUCOM / Esportes", prazo: "Gráfica", obs: "Alinhar horários com equipe de Esportes (Vítor / Alisson / Wellington / Ana)", etiquetas: ["e_briefing", "e_grafica"], membros: ["m_nucom", "m_esp"], checklist: [] },
       { id: "N22", boardId: "q_nucom", fila: 21, complexidade: "Baixa", fornecedor: "Gráfica (Impressos Kit)", titulo: "Bloco de Notas (10×15cm) + Adesivo Bem-Vindo (5cm)", cat: "Impressos & Kits", status: "a_fazer", spec: "Bloco 10×15cm e Adesivo Bem-Vindo 5cm para compor o kit do participante", resp: "NUCOM", prazo: "Gráfica", obs: "Ref. 2026: RETIRO26-BLOCODENOTAS-10CMX15CM.pdf e ADESIVOBEMVINDO-5CM.pdf", etiquetas: ["e_grafica"], membros: ["m_nucom"], checklist: [] },
       { id: "N15", boardId: "q_nucom", fila: 22, complexidade: "Baixa", fornecedor: "Impressão IBCT (A4)", titulo: "Placa A4 QR Code da Programação Geral", cat: "Placas & Atividades", status: "aprovado", spec: "A4 vertical · QR Code apontando para o PDF do Programa no Drive", resp: "Coordenação", prazo: "Pronto", obs: "Arquivo pronto no Studio: placa_qrcode_programa_retiro_2027.pdf", etiquetas: ["e_aprov_coord"], membros: ["m_coord"], checklist: [{ t: "Gerar QR Code com link fixo do Drive", ok: true }, { t: "Gerar placa A4 pronta p/ impressão", ok: true }] },
       { id: "N23", boardId: "q_nucom", fila: 23, complexidade: "Alta", fornecedor: "Gráfica Sublimação", titulo: "Espaço Instagramável (Arco / Painel Foto)", cat: "Banners & Sublimação", status: "a_fazer", spec: "Definir arco 2,00m ou 2,50m · Sublimação em tecido na IDV CRÊ SER", resp: "NUCOM / Decoração", prazo: "Gráfica", obs: "Confirmar estrutura disponível no sítio (2,00m ou 2,50m) antes de fechar arquivo", etiquetas: ["e_identidade", "e_grafica"], membros: ["m_nucom", "m_coord"], checklist: [{ t: "Confirmar diâmetro do arco (2,00m ou 2,50m)", ok: false }, { t: "Enviar prévia p/ aprovação", ok: false }], grafica: { incluir: true, material: "Tecido (Sublimação)", tamanho: "2,00m ou 2,50m (definir)", cor: "Colorida", qtd: "1", acabamento: "Bainha / Estrutura arco" } },
-      { id: "N24", boardId: "q_nucom", fila: 24, complexidade: "Baixa", fornecedor: "Gráfica / Impressão IBCT", titulo: "Placas QR Code — Esportes, Gincanas & Competições", cat: "Placas & Atividades", status: "a_fazer", spec: "A4 ou A3 · QR Code com link da tabela/cronograma de jogos, gincanas e competições", resp: "NUCOM / Esportes", prazo: "Gráfica", obs: "Fixar no campo, quadra, salão de jogos e refeitório", etiquetas: ["e_grafica"], membros: ["m_nucom", "m_esp"], checklist: [], grafica: { incluir: true, material: "Papel Couché", tamanho: "A4", cor: "Colorida", qtd: "4", acabamento: "Plastificação" } },
+      { id: "N24", boardId: "q_nucom", fila: 24, complexidade: "Baixa", fornecedor: "Gráfica / Impressão IBCT", titulo: "Placas QR Code — Esportes & Competições", cat: "Placas & Atividades", status: "a_fazer", spec: "A4 ou A3 · QR Code com link da tabela/cronograma de jogos e competições", resp: "NUCOM / Esportes", prazo: "Gráfica", obs: "Fixar no campo, quadra, salão de jogos e refeitório", etiquetas: ["e_grafica"], membros: ["m_nucom", "m_esp"], checklist: [], grafica: { incluir: true, material: "Papel Couché", tamanho: "A4", cor: "Colorida", qtd: "4", acabamento: "Plastificação" } },
       { id: "N25", boardId: "q_nucom", fila: 25, complexidade: "Baixa", fornecedor: "Impressão Interna IBCT (Sistema)", titulo: "Relação de Participantes por Quarto (Acomodações)", cat: "Sinalização & Check-in", status: "a_fazer", spec: "Listagem A4 gerada direto pela aba Acomodações do Painel Principal (não precisa diagramar manual)", resp: "Secretaria / Acomodações", prazo: "Véspera (04/02)", obs: "Exportar HTML/CSV pronto na aba Acomodações e imprimir P&B para fixar nas portas dos quartos", etiquetas: [], membros: ["m_sec", "m_coord"], checklist: [{ t: "Fechar alocação de leitos na aba Acomodações", ok: false }, { t: "Imprimir folhas P&B na véspera", ok: false }], grafica: { incluir: false, material: "Papel Offset / Sulfite", tamanho: "A4", cor: "Monocromática (P&B)", qtd: "Por quarto", acabamento: "Impressão interna" } },
 
       // Exemplos iniciais dos outros quadros da Área de Trabalho
@@ -2968,7 +2968,7 @@
       const blob = new Blob(["\uFEFF" + head.concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "workspace-kanban-retiro-2027-v21.csv";
+      a.download = "workspace-kanban-retiro-2027-v22.csv";
       a.click();
     };
 
@@ -3054,7 +3054,7 @@
       const blob = new Blob(["\uFEFF" + head.concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "pedido-grafica-retiro-2027-v21.csv";
+      a.download = "pedido-grafica-retiro-2027-v22.csv";
       a.click();
     };
 

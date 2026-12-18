@@ -1,4 +1,4 @@
-const CACHE_NAME = "kanban-nucom-v21-2026-12-14";
+const CACHE_NAME = "kanban-nucom-v22-2026-12-18";
 const ARQUIVOS_LOCAIS = [
   "./",
   "./index.html",
