@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Workspace &amp; Kanban NUCOM v25 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Workspace &amp; Kanban NUCOM v26 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=17" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -118,6 +118,7 @@
     .btn-mail:hover { background: #dbeafe; }
 
     .app-footer .eco-links a{color:var(--ac);font-weight:600;text-decoration:none;border-bottom:1px dashed currentColor;padding:1px 2px}.app-footer .eco-links a:hover{text-decoration:underline;opacity:.85}
+    body.auth-locked > header, body.auth-locked > .ws-bar, body.auth-locked > .container, body.auth-locked > footer.app-footer { display: none !important; }
     .app-footer { margin: 16px auto 18px; max-width: 1560px; padding: 10px 14px; background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; font-size: 12px; color: var(--mu); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
     .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.75); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
     .modal-bg[hidden] { display: none; }
@@ -226,7 +227,7 @@
     .graf-cor-pb { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
   </style>
 </head>
-<body>
+<body class="auth-locked">
   <div id="telaLogin" class="modal-bg">
     <div class="modal" style="max-width:390px;">
       <h2>Área de Trabalho — Retiro IBCT 2027</h2>
@@ -297,9 +298,8 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v25</strong> (21/12/2026 · <code>kanban-nucom-retiro-2027-v25-2026-12-21</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
-    <div><b>URL:</b> <a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://kb-nucom-retiro.ibct.org.br/</a> · Supabase <code>nucom_kanban</code></div>
-    <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
+    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v26</strong> (26/12/2026 · <code>kanban-nucom-retiro-2027-v26-2026-12-26</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><b>URL:</b> <a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://kb-nucom-retiro.ibct.org.br/</a></div>
   </footer>
 
   <!-- Modal Cartão -->
@@ -3123,6 +3123,7 @@
       document.getElementById("opLabel").textContent = operador ? `Operador: ${operador}` : "";
     }
     if (sessionStorage.getItem(AUTH_KEY) === "1" && operador) {
+      document.body.classList.remove("auth-locked");
       document.getElementById("telaLogin").hidden = true;
       aplicarOp();
       iniciarSupabase();
@@ -3136,6 +3137,7 @@
       operador = nome;
       sessionStorage.setItem(OP_KEY, nome);
       sessionStorage.setItem(AUTH_KEY, "1");
+      document.body.classList.remove("auth-locked");
       document.getElementById("telaLogin").hidden = true;
       aplicarOp();
       iniciarSupabase();
