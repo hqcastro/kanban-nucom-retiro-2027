@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Workspace &amp; Kanban NUCOM v26 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Workspace &amp; Kanban NUCOM v27 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=17" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -298,7 +298,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v26</strong> (26/12/2026 · <code>kanban-nucom-retiro-2027-v26-2026-12-26</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Área de Trabalho &amp; Kanban — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v27</strong> (28/12/2026 · <code>kanban-nucom-retiro-2027-v27-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://kb-nucom-retiro.ibct.org.br/</a></div>
   </footer>
 
@@ -556,7 +556,7 @@
               <div id="cNfTesStatus"><strong>Tesouraria:</strong> ainda não enviada pelo Kanban.</div>
               <div style="margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <span>WhatsApp Tesouraria (Inscrições):</span>
-                <input id="cTesWa" type="text" placeholder="(61) 99999-9999" style="width:140px;padding:3px 6px;font-size:11.5px;border:1px solid #86efac;border-radius:6px;background:#fff;">
+                <input id="cTesWa" type="text" placeholder="(61) 8527-0362" style="width:140px;padding:3px 6px;font-size:11.5px;border:1px solid #86efac;border-radius:6px;background:#fff;">
               </div>
             </div>
             <button type="button" id="btnEnviarNfTesouraria" class="btn-xs" style="background:#16a34a;color:#fff;border-color:#15803d;padding:6px 10px;">📲 Enviar NF p/ Tesouraria (WhatsApp + Hub)</button>
@@ -1052,7 +1052,13 @@
       const s = String(e || "").trim() || TES_DEF_EMAIL;
       return /^ibcttesouraria@gmail\.com$/i.test(s) ? "Tesouraria IBCT <ibcttesouraria@gmail.com>" : s;
     };
-    let tesourariaInfo = { wa: localStorage.getItem("nucom_kanban_tes_wa") || "", email: TES_DEF_EMAIL };
+    const TES_DEF_WA = "(61) 8527-0362";
+    const fmtWaTes = w => {
+      const s = String(w || "").trim();
+      const d = s.replace(/\D/g, "");
+      return (!s || d.endsWith("992869501")) ? TES_DEF_WA : s;
+    };
+    let tesourariaInfo = { wa: fmtWaTes(localStorage.getItem("nucom_kanban_tes_wa") || ""), email: TES_DEF_EMAIL };
     let chkDragIdx = null;
     let modalQMembros = [];
 
@@ -1559,7 +1565,7 @@
           }
           const { data: tesRow } = await sb.from("config").select("dados").eq("id", "tesouraria").maybeSingle();
           if (tesRow && tesRow.dados) {
-            tesourariaInfo = { wa: tesRow.dados.wa || tesourariaInfo.wa || "", email: String(tesRow.dados.email || "").trim() || TES_DEF_EMAIL };
+            tesourariaInfo = { wa: fmtWaTes(tesRow.dados.wa || tesourariaInfo.wa || ""), email: String(tesRow.dados.email || "").trim() || TES_DEF_EMAIL };
             if (tesourariaInfo.wa) localStorage.setItem("nucom_kanban_tes_wa", tesourariaInfo.wa);
           }
         } catch (_) {}
@@ -2819,7 +2825,7 @@
     });
 
     document.getElementById("btnEnviarNfTesouraria").onclick = async () => {
-      const waRaw = document.getElementById("cTesWa").value.trim();
+      const waRaw = fmtWaTes(document.getElementById("cTesWa").value);
       const waDigits = waRaw.replace(/\D/g, "");
       if (waDigits.length < 10) {
         return alert("Informe o WhatsApp da Tesouraria (DDD + número) para enviar a mensagem.");
